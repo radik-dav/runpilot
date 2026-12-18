@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RunPilot · Неделя</title>
+<style>
+body{background:#101715;color:#fafcf6;font:16px system-ui;margin:6vh auto;padding:0 6%;max-width:900px}
+header,nav,#plot{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #38403d;padding-bottom:24px}strong{font:bold italic 26px system-ui;color:#c0fa68}
+small,p{color:#b4c5bd}nav{margin:40px 0 12px;flex-wrap:wrap;gap:14px}h1{font-size:clamp(22px,4vw,36px);margin:0}
+button{border:none;background:#27352e;color:white;padding:11px 20px;border-radius:32px;cursor:pointer}
+[aria-pressed=true],i{background:#c0fa68;color:#111}
+section{background:#1b2521;padding:5%;border-radius:24px;margin-top:24px}
+output{font:bold clamp(48px,8vw,82px) system-ui;letter-spacing:-.05em}
+#plot{align-items:flex-end;height:240px;text-align:center}div.day{width:11%;font-size:14px}i{display:block;border-radius:7px;margin:9px auto;width:80%}
+</style>
+<header><strong>RunPilot</strong><small>Демоданные</small></header>
+<nav><h1>Обзор недели</h1><div><button value="run">Бег</button> <button value="bike">Вело</button></div></nav>
+<section aria-live="polite"><output></output><p></p><div id="plot"></div></section>
+<script>
+const buttons=document.querySelectorAll('button'), plot=document.querySelector('#plot')
+let request=0
+async function show(sport){
+ const id=++request
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===sport)))
+ const info=document.querySelector('p'), total=document.querySelector('output')
+ plot.replaceChildren(); total.textContent=''; info.textContent='Загрузка…'
+ try{
+  const res=await fetch('/api/week?sport='+sport)
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  if(id!==request)return
+  total.textContent=data.total_m/1000+' км'
+  info.textContent='Тренировок за неделю — '+data.sessions+' · '+(data.change_m>0?'+':'')+data.change_m/1000+' км к прошлой неделе'
+  data.daily_m.forEach((m,j)=>{
+   const day=document.createElement('div'), bar=document.createElement('i')
+   day.className='day'; bar.style.height=Math.max(2,170*m/Math.max(1,...data.daily_m))+'px'
+   day.append(String(m/1000),bar,'Пн Вт Ср Чт Пт Сб Вс'.split(' ')[j]); plot.append(day)
+  })
+ }catch{if(id===request)info.textContent='Не удалось загрузить данные. Выберите вид спорта ещё раз.'}
+}
+buttons.forEach(b=>b.onclick=()=>show(b.value));show('run')
+</script></html>
