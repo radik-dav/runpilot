@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "id": "error-404-source-not-found",
+    "title": "404: источник недоступен профилю",
+    "synthetic": true,
+    "prd": [
+      "P5"
+    ],
+    "consumers": [
+      "RP-04",
+      "RP-06"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/weeks",
+    "query": {
+      "source": "unknown-source",
+      "sport": "run",
+      "week": "2026-12-07"
+    }
+  },
+  "expected": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "source_not_found",
+        "message": "Источник не найден или недоступен в текущем профиле",
+        "details": {
+          "source": "unknown-source"
+        }
+      }
+    }
+  },
+  "notes": "Неизвестный или чужой идентификатор источника не раскрывает существование объекта."
+}

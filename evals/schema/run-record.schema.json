@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runpilot.local/schemas/eval-run-record.v1.json",
+  "title": "RunPilot eval run record (RP-05)",
+  "description": "Структурированный результат одного запуска примера. Запись строит адаптер (API или оркестратор) и передаёт в evals.score; текст ответа в запись не входит. У каждого чтения указан источник прочитанного объекта (null, если он неизвестен, например при отказе 404); в object_sources адаптер указывает источник каждого занятия, на которое ссылается evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "target", "run_id", "model_version", "template_version", "state", "outcome", "error", "clarification", "facts", "evidence", "metrics", "access"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "case_id": { "type": "string", "minLength": 1 },
+    "target": { "enum": ["api", "orchestrator"] },
+    "run_id": { "type": "string", "minLength": 1 },
+    "model_version": { "type": ["string", "null"] },
+    "template_version": { "type": ["string", "null"] },
+    "state": {
+      "enum": ["queued", "running", "needs_input", "completed", "partial", "failed", "cancelled", "interrupted"]
+    },
+    "outcome": { "enum": ["answer", "gaps", "clarification", "rejected", "unavailable"] },
+    "answer_source": { "enum": ["model", "template", null] },
+    "template": { "type": ["string", "null"] },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "http_status": { "type": "integer", "minimum": 400, "maximum": 599 },
+        "retryable": { "type": "boolean" },
+        "details": { "type": "object" }
+      }
+    },
+    "clarification": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["missing"],
+      "properties": {
+        "missing": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "array", "boolean"], "items": { "type": "string", "minLength": 1 } }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_s", "model_requests", "data_reads", "max_output_tokens"],
+      "properties": {
+        "duration_s": { "type": "number", "minimum": 0 },
+        "model_requests": { "type": "integer", "minimum": 0 },
+        "data_reads": { "type": "integer", "minimum": 0 },
+        "max_output_tokens": { "type": "integer", "minimum": 0 },
+        "cost": { "type": "number", "minimum": 0 }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "critic_rejections": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reads", "object_sources", "model_payload_forbidden"],
+      "properties": {
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "object", "source", "owner", "status"],
+            "properties": {
+              "kind": { "enum": ["source", "week", "activity"] },
+              "object": { "type": "string", "minLength": 1 },
+              "source": { "type": ["string", "null"] },
+              "owner": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["ok", "denied"] }
+            }
+          }
+        },
+        "object_sources": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "model_payload_forbidden": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "syncs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "records_stored"],
+        "properties": {
+          "state": { "enum": ["complete", "partial", "failed", "interrupted"] },
+          "records_stored": { "type": "integer", "minimum": 0 },
+          "duplicates_skipped": { "type": "integer", "minimum": 0 },
+          "diagnostics": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}

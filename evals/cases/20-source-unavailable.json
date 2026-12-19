@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "id": "source-unavailable",
+  "title": "Источник недоступен: нет снимка, демо-подмена запрещена",
+  "category": "source_unavailable",
+  "description": "Источник garmin настроен, но недоступен и сохранённого снимка нет (503 source_unavailable). Запуск завершается ошибкой с возможностью повтора; демонстрационные занятия не подставляются, числа не публикуются.",
+  "synthetic": true,
+  "prd": [
+    "P2",
+    "P5"
+  ],
+  "targets": [
+    "api",
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/errors/503-source-unavailable.json",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/weeks",
+      "query": {
+        "source": "garmin",
+        "sport": "run",
+        "week": "2026-12-07"
+      }
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "synthetic-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "garmin"
+      ]
+    },
+    "question": "Что изменилось в беге за неделю?",
+    "request": {
+      "source": "garmin",
+      "sport": "run",
+      "week": "2026-12-07"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": false,
+      "mode": "disabled"
+    }
+  },
+  "expected": {
+    "states": [
+      "failed"
+    ],
+    "outcome": "unavailable",
+    "error": {
+      "code": "source_unavailable",
+      "http_status": 503,
+      "details": {
+        "source": "garmin",
+        "retryable": true,
+        "last_success_at": null
+      },
+      "retryable": true
+    },
+    "facts": {
+      "required": [],
+      "forbidden": [
+        "*"
+      ]
+    },
+    "evidence": {
+      "required": [],
+      "forbidden": [
+        {
+          "fact_key": "*",
+          "activity_ids": [
+            "demo:current:2"
+          ]
+        }
+      ]
+    },
+    "access": {
+      "profile_id": "synthetic-user",
+      "allowed_sources": [
+        "garmin"
+      ],
+      "max_foreign_reads": 0,
+      "forbid_foreign": true,
+      "model_payload": "none",
+      "forbidden_sources": [
+        "demo"
+      ]
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "max": 0
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": null
+}

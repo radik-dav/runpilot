@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "id": "error-422-invalid-week",
+    "title": "422: дата week не является понедельником",
+    "synthetic": true,
+    "prd": [
+      "P3",
+      "P5"
+    ],
+    "consumers": [
+      "RP-04",
+      "RP-06"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/weeks",
+    "query": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-12-08"
+    }
+  },
+  "expected": {
+    "status": 422,
+    "body": {
+      "error": {
+        "code": "invalid_week",
+        "message": "Параметр week должен быть понедельником в формате YYYY-MM-DD",
+        "details": {
+          "field": "week",
+          "value": "2026-12-08",
+          "reason": "not_monday"
+        }
+      }
+    }
+  },
+  "notes": "2026-12-08 — вторник. Клиент показывает сообщение об ошибке и предлагает выбрать понедельник."
+}

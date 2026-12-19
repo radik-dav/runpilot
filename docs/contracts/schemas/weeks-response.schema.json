@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runpilot.local/schemas/weeks-response.v1.json",
+  "title": "RunPilot GET /api/v1/weeks 200 response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "sport",
+    "timezone",
+    "as_of",
+    "comparison",
+    "weeks",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": { "type": "string", "minLength": 1 },
+    "sport": { "enum": ["run", "bike"] },
+    "timezone": { "type": "string", "minLength": 1 },
+    "as_of": { "type": "string", "format": "date-time" },
+    "comparison": { "$ref": "#/$defs/comparison" },
+    "weeks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current", "previous"],
+      "properties": {
+        "current": { "$ref": "#/$defs/week" },
+        "previous": { "$ref": "#/$defs/week" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "dynamics_available", "change_m", "change_percent", "unavailable_reasons"],
+      "properties": {
+        "status": { "enum": ["complete", "incomplete"] },
+        "dynamics_available": { "type": "boolean" },
+        "change_m": { "$ref": "#/$defs/signedMetric" },
+        "change_percent": { "type": ["number", "null"] },
+        "unavailable_reasons": {
+          "type": "array",
+          "items": { "enum": ["incomplete_coverage", "unknown_distance"] },
+          "uniqueItems": true
+        }
+      }
+    },
+    "week": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "week_start",
+        "week_end",
+        "starts_at",
+        "ends_at",
+        "coverage_status",
+        "covered_days",
+        "total_m",
+        "duration_s",
+        "sessions",
+        "days",
+        "activities"
+      ],
+      "properties": {
+        "week_start": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "week_end": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "starts_at": { "type": "string", "format": "date-time" },
+        "ends_at": { "type": "string", "format": "date-time" },
+        "coverage_status": { "enum": ["complete", "incomplete"] },
+        "covered_days": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "total_m": { "$ref": "#/$defs/metric" },
+        "duration_s": { "$ref": "#/$defs/metric" },
+        "sessions": { "type": "integer", "minimum": 0 },
+        "days": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": { "$ref": "#/$defs/day" }
+        },
+        "activities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/activity" }
+        }
+      }
+    },
+    "day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "weekday", "state", "distance_m", "duration_s", "sessions", "activity_ids", "gaps"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weekday": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "state": { "enum": ["rest", "active", "partial", "missing"] },
+        "distance_m": { "$ref": "#/$defs/metric" },
+        "duration_s": { "$ref": "#/$defs/metric" },
+        "sessions": { "type": "integer", "minimum": 0 },
+        "activity_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "gaps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gap" }
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "until", "reason"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "until": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "sport", "started_at", "started_at_utc", "distance_m", "duration_s", "url"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "sport": { "enum": ["run", "bike"] },
+        "started_at": { "type": "string", "format": "date-time" },
+        "started_at_utc": { "type": "string", "format": "date-time" },
+        "distance_m": { "$ref": "#/$defs/metric" },
+        "duration_s": { "$ref": "#/$defs/metric" },
+        "url": { "type": "string", "pattern": "^/api/v1/activities/.+$" }
+      }
+    },
+    "metric": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "signedMetric": {
+      "type": ["number", "null"]
+    }
+  }
+}

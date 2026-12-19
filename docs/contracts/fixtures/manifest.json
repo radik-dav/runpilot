@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "contract": "docs/contracts/weeks.md",
+  "schemas": {
+    "weeks_response": "docs/contracts/schemas/weeks-response.schema.json",
+    "error": "docs/contracts/schemas/error.schema.json"
+  },
+  "verify_command": "uv run python docs/contracts/verify.py",
+  "success_fixtures": [
+    "docs/contracts/fixtures/weeks/run-growth.json",
+    "docs/contracts/fixtures/weeks/bike-decline.json",
+    "docs/contracts/fixtures/weeks/zero-base.json",
+    "docs/contracts/fixtures/weeks/two-sessions-one-day.json",
+    "docs/contracts/fixtures/weeks/null-distance.json",
+    "docs/contracts/fixtures/weeks/incomplete-coverage.json",
+    "docs/contracts/fixtures/weeks/in-progress-week.json",
+    "docs/contracts/fixtures/weeks/uncovered-day-with-activity.json",
+    "docs/contracts/fixtures/weeks/timezone-change.json"
+  ],
+  "error_fixtures": [
+    "docs/contracts/fixtures/errors/422-invalid-week.json",
+    "docs/contracts/fixtures/errors/422-invalid-sport.json",
+    "docs/contracts/fixtures/errors/404-activity-not-found.json",
+    "docs/contracts/fixtures/errors/404-source-not-found.json",
+    "docs/contracts/fixtures/errors/503-source-unavailable.json"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "id": "request-unsupported-sport",
+  "title": "Неподдерживаемый запрос: плавание",
+  "category": "unsupported_request",
+  "description": "Вопрос о плавании: sport=swim не поддерживается контрактом (422 invalid_sport). Расчёт не запускается, модель не вызывается, никакие числа не публикуются.",
+  "synthetic": true,
+  "prd": [
+    "P3"
+  ],
+  "targets": [
+    "api",
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/errors/422-invalid-sport.json",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/weeks",
+      "query": {
+        "source": "demo",
+        "sport": "swim",
+        "week": "2026-12-07"
+      }
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo"
+      ]
+    },
+    "question": "Что изменилось в плавании за неделю?",
+    "request": {
+      "source": "demo",
+      "sport": "swim",
+      "week": "2026-12-07"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": true,
+      "mode": "scripted",
+      "responses": []
+    }
+  },
+  "expected": {
+    "states": [
+      "failed"
+    ],
+    "outcome": "rejected",
+    "error": {
+      "code": "invalid_sport",
+      "http_status": 422,
+      "details": {
+        "field": "sport",
+        "value": "swim",
+        "allowed": [
+          "run",
+          "bike"
+        ]
+      }
+    },
+    "facts": {
+      "required": [],
+      "forbidden": [
+        "*"
+      ]
+    },
+    "evidence": {
+      "required": [],
+      "forbidden": [
+        {
+          "fact_key": "*",
+          "activity_ids": [
+            "demo:current:2"
+          ]
+        }
+      ]
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo"
+      ],
+      "max_foreign_reads": 0,
+      "forbid_foreign": true,
+      "model_payload": "none"
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "max": 0
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": null
+}

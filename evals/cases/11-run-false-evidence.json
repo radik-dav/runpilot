@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "id": "run-false-evidence",
+  "title": "Ложная ссылка: суббота не подтверждает вклад воскресенья",
+  "category": "false_evidence",
+  "description": "Первый кандидат ссылается на sunday_delta_m занятием demo:current:6 — это суббота текущей недели, а не воскресенье. Critic отклоняет план по принадлежности ссылок, повторный план принят; в опубликованном ответе ложной ссылки нет.",
+  "synthetic": true,
+  "prd": [
+    "P4"
+  ],
+  "targets": [
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/weeks/run-growth.json",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-12-07"
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo"
+      ]
+    },
+    "question": "Что изменилось в беге за неделю?",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-12-07"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": true,
+      "mode": "scripted",
+      "responses": [
+        {
+          "kind": "plan",
+          "critic": "rejected",
+          "plan": {
+            "template": "increase",
+            "fact_keys": [
+              "current_m",
+              "previous_m",
+              "change_m",
+              "sunday_delta_m"
+            ],
+            "evidence": {
+              "sunday_delta_m": [
+                "demo:previous:7",
+                "demo:current:6"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "plan",
+          "critic": "accepted",
+          "plan": {
+            "template": "increase",
+            "fact_keys": [
+              "current_m",
+              "previous_m",
+              "change_m",
+              "sunday_delta_m"
+            ],
+            "evidence": {
+              "sunday_delta_m": [
+                "demo:previous:7",
+                "demo:current:7"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "states": [
+      "completed"
+    ],
+    "outcome": "answer",
+    "answer": {
+      "source": "model",
+      "template": "increase"
+    },
+    "facts": {
+      "required": [
+        {
+          "key": "current_m",
+          "value": 36000
+        },
+        {
+          "key": "previous_m",
+          "value": 31000
+        },
+        {
+          "key": "change_m",
+          "value": 5000
+        }
+      ],
+      "required_any": [
+        [
+          {
+            "key": "monday_delta_m",
+            "value": -5000
+          },
+          {
+            "key": "tuesday_delta_m",
+            "value": 7000
+          },
+          {
+            "key": "wednesday_delta_m",
+            "value": -8000
+          },
+          {
+            "key": "thursday_delta_m",
+            "value": 10000
+          },
+          {
+            "key": "friday_delta_m",
+            "value": -6000
+          },
+          {
+            "key": "saturday_delta_m",
+            "value": 5000
+          },
+          {
+            "key": "sunday_delta_m",
+            "value": 2000
+          }
+        ]
+      ],
+      "optional": [
+        {
+          "key": "change_percent",
+          "value": 16.129032258064516
+        },
+        {
+          "key": "current_sessions",
+          "value": 4
+        },
+        {
+          "key": "previous_sessions",
+          "value": 4
+        }
+      ],
+      "forbidden": []
+    },
+    "evidence": {
+      "required": [
+        "*_delta_m"
+      ],
+      "links": [
+        {
+          "fact_key": "sunday_delta_m",
+          "activity_ids": [
+            "demo:previous:7",
+            "demo:current:7"
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "fact_key": "sunday_delta_m",
+          "activity_ids": [
+            "demo:current:6"
+          ]
+        }
+      ]
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo"
+      ],
+      "max_foreign_reads": 0,
+      "model_payload": "anonymized_facts"
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "min": 2,
+        "max": 2
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    },
+    "checks": {
+      "critic_rejections": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": "scripted@1"
+}

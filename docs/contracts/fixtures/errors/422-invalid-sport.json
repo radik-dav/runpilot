@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "id": "error-422-invalid-sport",
+    "title": "422: неподдерживаемый вид спорта",
+    "synthetic": true,
+    "prd": [
+      "P3"
+    ],
+    "consumers": [
+      "RP-04",
+      "RP-05",
+      "RP-06"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/weeks",
+    "query": {
+      "source": "demo",
+      "sport": "swim",
+      "week": "2026-12-07"
+    }
+  },
+  "expected": {
+    "status": 422,
+    "body": {
+      "error": {
+        "code": "invalid_sport",
+        "message": "Поддерживаются только виды спорта run и bike",
+        "details": {
+          "field": "sport",
+          "value": "swim",
+          "allowed": [
+            "run",
+            "bike"
+          ]
+        }
+      }
+    }
+  },
+  "notes": "Неподдерживаемый запрос не запускает расчёт и не переключает отображаемый спорт."
+}

@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "id": "weeks-run-growth",
+    "title": "Бег: рост 36 км против 31 км",
+    "synthetic": true,
+    "prd": [
+      "P1",
+      "P3"
+    ],
+    "consumers": [
+      "RP-02",
+      "RP-04",
+      "RP-05",
+      "RP-06"
+    ],
+    "description": "Основное демо бега на неделе 2026-12-07: 36000 м против 31000 м (+5000 м). Совпадает с packages/activities/demo.py и примером воскресенья из docs/agents.md."
+  },
+  "request": {
+    "source": "demo",
+    "sport": "run",
+    "week": "2026-12-07"
+  },
+  "input": {
+    "profile": {
+      "user_id": "demo-user",
+      "timezone": "Europe/Moscow"
+    },
+    "as_of": "2026-12-18T12:00:00Z",
+    "coverage": [
+      {
+        "from": "2026-11-30T00:00:00+03:00",
+        "until": "2026-12-14T00:00:00+03:00",
+        "status": "complete"
+      }
+    ],
+    "activities": [
+      {
+        "id": "demo:previous:1",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-11-30T05:00:00Z",
+        "distance_m": 5000,
+        "duration_s": 1800
+      },
+      {
+        "id": "demo:previous:3",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-02T05:00:00Z",
+        "distance_m": 8000,
+        "duration_s": 2880
+      },
+      {
+        "id": "demo:previous:5",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-04T05:00:00Z",
+        "distance_m": 6000,
+        "duration_s": 2160
+      },
+      {
+        "id": "demo:previous:7",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-06T05:00:00Z",
+        "distance_m": 12000,
+        "duration_s": 4320
+      },
+      {
+        "id": "demo:current:2",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-08T04:00:00Z",
+        "distance_m": 7000,
+        "duration_s": 2520
+      },
+      {
+        "id": "demo:current:4",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-10T04:00:00Z",
+        "distance_m": 10000,
+        "duration_s": 3600
+      },
+      {
+        "id": "demo:current:6",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-12T04:00:00Z",
+        "distance_m": 5000,
+        "duration_s": 1800
+      },
+      {
+        "id": "demo:current:7",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-12-13T04:00:00Z",
+        "distance_m": 14000,
+        "duration_s": 5040
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "source": "demo",
+      "sport": "run",
+      "timezone": "Europe/Moscow",
+      "as_of": "2026-12-18T12:00:00Z",
+      "comparison": {
+        "status": "complete",
+        "dynamics_available": true,
+        "change_m": 5000,
+        "change_percent": 16.129032258064516,
+        "unavailable_reasons": []
+      },
+      "weeks": {
+        "current": {
+          "week_start": "2026-12-07",
+          "week_end": "2026-12-13",
+          "starts_at": "2026-12-07T00:00:00+03:00",
+          "ends_at": "2026-12-14T00:00:00+03:00",
+          "coverage_status": "complete",
+          "covered_days": 7,
+          "total_m": 36000,
+          "duration_s": 12960,
+          "sessions": 4,
+          "days": [
+            {
+              "date": "2026-12-07",
+              "weekday": 1,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-08",
+              "weekday": 2,
+              "state": "active",
+              "distance_m": 7000,
+              "duration_s": 2520,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:current:2"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-09",
+              "weekday": 3,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-10",
+              "weekday": 4,
+              "state": "active",
+              "distance_m": 10000,
+              "duration_s": 3600,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:current:4"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-11",
+              "weekday": 5,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-12",
+              "weekday": 6,
+              "state": "active",
+              "distance_m": 5000,
+              "duration_s": 1800,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:current:6"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-13",
+              "weekday": 7,
+              "state": "active",
+              "distance_m": 14000,
+              "duration_s": 5040,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:current:7"
+              ],
+              "gaps": []
+            }
+          ],
+          "activities": [
+            {
+              "id": "demo:current:2",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-08T07:00:00+03:00",
+              "started_at_utc": "2026-12-08T04:00:00Z",
+              "distance_m": 7000,
+              "duration_s": 2520,
+              "url": "/api/v1/activities/demo:current:2"
+            },
+            {
+              "id": "demo:current:4",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-10T07:00:00+03:00",
+              "started_at_utc": "2026-12-10T04:00:00Z",
+              "distance_m": 10000,
+              "duration_s": 3600,
+              "url": "/api/v1/activities/demo:current:4"
+            },
+            {
+              "id": "demo:current:6",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-12T07:00:00+03:00",
+              "started_at_utc": "2026-12-12T04:00:00Z",
+              "distance_m": 5000,
+              "duration_s": 1800,
+              "url": "/api/v1/activities/demo:current:6"
+            },
+            {
+              "id": "demo:current:7",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-13T07:00:00+03:00",
+              "started_at_utc": "2026-12-13T04:00:00Z",
+              "distance_m": 14000,
+              "duration_s": 5040,
+              "url": "/api/v1/activities/demo:current:7"
+            }
+          ]
+        },
+        "previous": {
+          "week_start": "2026-11-30",
+          "week_end": "2026-12-06",
+          "starts_at": "2026-11-30T00:00:00+03:00",
+          "ends_at": "2026-12-07T00:00:00+03:00",
+          "coverage_status": "complete",
+          "covered_days": 7,
+          "total_m": 31000,
+          "duration_s": 11160,
+          "sessions": 4,
+          "days": [
+            {
+              "date": "2026-11-30",
+              "weekday": 1,
+              "state": "active",
+              "distance_m": 5000,
+              "duration_s": 1800,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:previous:1"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-01",
+              "weekday": 2,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-02",
+              "weekday": 3,
+              "state": "active",
+              "distance_m": 8000,
+              "duration_s": 2880,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:previous:3"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-03",
+              "weekday": 4,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-04",
+              "weekday": 5,
+              "state": "active",
+              "distance_m": 6000,
+              "duration_s": 2160,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:previous:5"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-05",
+              "weekday": 6,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-12-06",
+              "weekday": 7,
+              "state": "active",
+              "distance_m": 12000,
+              "duration_s": 4320,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:previous:7"
+              ],
+              "gaps": []
+            }
+          ],
+          "activities": [
+            {
+              "id": "demo:previous:1",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-11-30T08:00:00+03:00",
+              "started_at_utc": "2026-11-30T05:00:00Z",
+              "distance_m": 5000,
+              "duration_s": 1800,
+              "url": "/api/v1/activities/demo:previous:1"
+            },
+            {
+              "id": "demo:previous:3",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-02T08:00:00+03:00",
+              "started_at_utc": "2026-12-02T05:00:00Z",
+              "distance_m": 8000,
+              "duration_s": 2880,
+              "url": "/api/v1/activities/demo:previous:3"
+            },
+            {
+              "id": "demo:previous:5",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-04T08:00:00+03:00",
+              "started_at_utc": "2026-12-04T05:00:00Z",
+              "distance_m": 6000,
+              "duration_s": 2160,
+              "url": "/api/v1/activities/demo:previous:5"
+            },
+            {
+              "id": "demo:previous:7",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-12-06T08:00:00+03:00",
+              "started_at_utc": "2026-12-06T05:00:00Z",
+              "distance_m": 12000,
+              "duration_s": 4320,
+              "url": "/api/v1/activities/demo:previous:7"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "current.total_m": [
+          "demo:current:2",
+          "demo:current:4",
+          "demo:current:6",
+          "demo:current:7"
+        ],
+        "previous.total_m": [
+          "demo:previous:1",
+          "demo:previous:3",
+          "demo:previous:5",
+          "demo:previous:7"
+        ],
+        "comparison.change_m": [
+          "demo:previous:1",
+          "demo:previous:3",
+          "demo:previous:5",
+          "demo:previous:7",
+          "demo:current:2",
+          "demo:current:4",
+          "demo:current:6",
+          "demo:current:7"
+        ],
+        "days.2026-12-07.change_m": [
+          "demo:previous:1"
+        ],
+        "days.2026-12-08.change_m": [
+          "demo:current:2"
+        ],
+        "days.2026-12-09.change_m": [
+          "demo:previous:3"
+        ],
+        "days.2026-12-10.change_m": [
+          "demo:current:4"
+        ],
+        "days.2026-12-11.change_m": [
+          "demo:previous:5"
+        ],
+        "days.2026-12-12.change_m": [
+          "demo:current:6"
+        ],
+        "days.2026-12-13.change_m": [
+          "demo:previous:7",
+          "demo:current:7"
+        ]
+      }
+    }
+  }
+}
