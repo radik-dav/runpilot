@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "id": "run-budget-exhausted",
+  "title": "Исчерпание бюджета: два запроса модели потрачены",
+  "category": "budget_exhausted",
+  "description": "Первый запрос отклонён Critic (выдуманный ключ biggest_day_m), второй — временный сбой провайдера. Бюджет двух запросов исчерпан, хотя третий заготовлен верным планом; возвращается проверенный шаблон increase без процента (нулевая база).",
+  "synthetic": true,
+  "prd": [
+    "P4"
+  ],
+  "targets": [
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/weeks/zero-base.json",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-11-30"
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo"
+      ]
+    },
+    "question": "Что изменилось в беге на неделе 30 ноября — 6 декабря?",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-11-30"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": true,
+      "mode": "scripted",
+      "responses": [
+        {
+          "kind": "plan",
+          "critic": "rejected",
+          "plan": {
+            "template": "increase",
+            "fact_keys": [
+              "current_m",
+              "previous_m",
+              "change_m",
+              "biggest_day_m"
+            ]
+          }
+        },
+        {
+          "kind": "provider_error",
+          "retryable": true
+        },
+        {
+          "kind": "plan",
+          "critic": "accepted",
+          "plan": {
+            "template": "increase",
+            "fact_keys": [
+              "current_m",
+              "previous_m",
+              "change_m"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "states": [
+      "completed"
+    ],
+    "outcome": "answer",
+    "answer": {
+      "source": "template",
+      "template": "increase"
+    },
+    "facts": {
+      "required": [
+        {
+          "key": "current_m",
+          "value": 31000
+        },
+        {
+          "key": "previous_m",
+          "value": 0
+        },
+        {
+          "key": "change_m",
+          "value": 31000
+        }
+      ],
+      "optional": [
+        {
+          "key": "monday_delta_m",
+          "value": 5000
+        },
+        {
+          "key": "tuesday_delta_m",
+          "value": 0
+        },
+        {
+          "key": "wednesday_delta_m",
+          "value": 8000
+        },
+        {
+          "key": "thursday_delta_m",
+          "value": 0
+        },
+        {
+          "key": "friday_delta_m",
+          "value": 6000
+        },
+        {
+          "key": "saturday_delta_m",
+          "value": 0
+        },
+        {
+          "key": "sunday_delta_m",
+          "value": 12000
+        },
+        {
+          "key": "current_sessions",
+          "value": 4
+        },
+        {
+          "key": "previous_sessions",
+          "value": 0
+        }
+      ],
+      "forbidden": [
+        "change_percent"
+      ]
+    },
+    "evidence": {
+      "required": []
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo"
+      ],
+      "max_foreign_reads": 0,
+      "model_payload": "anonymized_facts"
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "min": 2,
+        "max": 2
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    },
+    "checks": {
+      "critic_rejections": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": "scripted@1"
+}

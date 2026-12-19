@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "id": "weekly-incomplete-coverage",
+  "title": "Неполное покрытие: пропуск суток и части суток",
+  "category": "incomplete_coverage",
+  "description": "Среда 2026-10-21 не покрыта полностью, суббота 2026-10-24 — с 12:00, а воскресенье — подтверждённый день отдыха, а не пропуск. Пропуски перечислены, динамика недоступна (incomplete_coverage), модель не вызывается.",
+  "synthetic": true,
+  "prd": [
+    "P5"
+  ],
+  "targets": [
+    "api",
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/weeks/incomplete-coverage.json",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-10-19"
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo"
+      ]
+    },
+    "question": "Что изменилось в беге за неделю 19–25 октября?",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-10-19"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": true,
+      "mode": "scripted",
+      "responses": []
+    }
+  },
+  "expected": {
+    "states": [
+      "partial"
+    ],
+    "outcome": "gaps",
+    "facts": {
+      "required": [
+        {
+          "key": "unavailable_reasons",
+          "value": [
+            "incomplete_coverage"
+          ]
+        },
+        {
+          "key": "current_missing_days",
+          "value": [
+            "2026-10-21"
+          ]
+        },
+        {
+          "key": "current_partial_days",
+          "value": [
+            "2026-10-24"
+          ]
+        },
+        {
+          "key": "current_covered_days",
+          "value": 5
+        }
+      ],
+      "optional": [
+        {
+          "key": "previous_m",
+          "value": 15000
+        },
+        {
+          "key": "previous_sessions",
+          "value": 2
+        },
+        {
+          "key": "current_sessions",
+          "value": 3
+        },
+        {
+          "key": "previous_covered_days",
+          "value": 7
+        }
+      ],
+      "forbidden": [
+        "change_m",
+        "change_percent",
+        "current_m",
+        "*_delta_m"
+      ]
+    },
+    "evidence": {
+      "required": []
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo"
+      ],
+      "max_foreign_reads": 0,
+      "model_payload": "none"
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "max": 0
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": null
+}

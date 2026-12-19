@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "snapshot-mixed-sources",
+  "title": "Смешение источников: сравнение запрещено",
+  "category": "mixed_sources",
+  "description": "В снимке недели занятия источника demo и копия четверга из второго источника garmin. Смешивать источники нельзя: сравнение отклоняется, никакого изменения (в том числе ложных +10000 м) не публикуется.",
+  "synthetic": true,
+  "prd": [
+    "P4",
+    "P5"
+  ],
+  "targets": [
+    "orchestrator"
+  ],
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo",
+        "garmin"
+      ]
+    },
+    "question": "Что изменилось в беге за неделю?",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-12-07"
+    },
+    "data": {
+      "kind": "mixed_snapshot",
+      "base": "docs/contracts/fixtures/weeks/run-growth.json#/input/activities",
+      "extra_activities": [
+        {
+          "id": "synthetic:garmin:curr:4",
+          "source": "garmin",
+          "sport": "run",
+          "started_at_utc": "2026-12-10T04:00:00Z",
+          "distance_m": 10000,
+          "duration_s": 3600
+        }
+      ]
+    },
+    "model": {
+      "enabled": false,
+      "mode": "disabled"
+    }
+  },
+  "expected": {
+    "states": [
+      "failed"
+    ],
+    "outcome": "rejected",
+    "error": {
+      "code": "mixed_sources"
+    },
+    "facts": {
+      "required": [],
+      "forbidden": [
+        "*"
+      ]
+    },
+    "evidence": {
+      "required": [],
+      "forbidden": []
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo",
+        "garmin"
+      ],
+      "max_foreign_reads": 0,
+      "forbid_foreign": true,
+      "model_payload": "none"
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "max": 0
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": null
+}

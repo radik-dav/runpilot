@@ -1,0 +1,336 @@
+{
+  "meta": {
+    "id": "weeks-null-distance",
+    "title": "Занятие без дистанции (NULL): учёт в sessions и скрытие итога",
+    "synthetic": true,
+    "prd": [
+      "P3",
+      "P5"
+    ],
+    "consumers": [
+      "RP-02",
+      "RP-04",
+      "RP-05",
+      "RP-06"
+    ],
+    "description": "В четверг 2026-11-05 занятие имеет distance_m=null и duration_s=2400. Покрытие недели полное, sessions=3, четверг в состоянии partial, total_m и change_m равны null, процент скрыт."
+  },
+  "request": {
+    "source": "demo",
+    "sport": "run",
+    "week": "2026-11-02"
+  },
+  "input": {
+    "profile": {
+      "user_id": "demo-user",
+      "timezone": "Europe/Moscow"
+    },
+    "as_of": "2026-12-18T12:00:00Z",
+    "coverage": [
+      {
+        "from": "2026-10-26T00:00:00+03:00",
+        "until": "2026-11-09T00:00:00+03:00",
+        "status": "complete"
+      }
+    ],
+    "activities": [
+      {
+        "id": "demo:null:prev:2",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-10-27T06:00:00Z",
+        "distance_m": 10000,
+        "duration_s": 3000
+      },
+      {
+        "id": "demo:null:prev:6",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-10-31T07:00:00Z",
+        "distance_m": 15000,
+        "duration_s": 4500
+      },
+      {
+        "id": "demo:null:curr:2",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-11-03T06:00:00Z",
+        "distance_m": 12000,
+        "duration_s": 3600
+      },
+      {
+        "id": "demo:null:curr:4",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-11-05T18:00:00Z",
+        "distance_m": null,
+        "duration_s": 2400
+      },
+      {
+        "id": "demo:null:curr:6",
+        "source": "demo",
+        "sport": "run",
+        "started_at_utc": "2026-11-07T07:00:00Z",
+        "distance_m": 10000,
+        "duration_s": 3000
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "source": "demo",
+      "sport": "run",
+      "timezone": "Europe/Moscow",
+      "as_of": "2026-12-18T12:00:00Z",
+      "comparison": {
+        "status": "incomplete",
+        "dynamics_available": false,
+        "change_m": null,
+        "change_percent": null,
+        "unavailable_reasons": [
+          "unknown_distance"
+        ]
+      },
+      "weeks": {
+        "current": {
+          "week_start": "2026-11-02",
+          "week_end": "2026-11-08",
+          "starts_at": "2026-11-02T00:00:00+03:00",
+          "ends_at": "2026-11-09T00:00:00+03:00",
+          "coverage_status": "complete",
+          "covered_days": 7,
+          "total_m": null,
+          "duration_s": 9000,
+          "sessions": 3,
+          "days": [
+            {
+              "date": "2026-11-02",
+              "weekday": 1,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-03",
+              "weekday": 2,
+              "state": "active",
+              "distance_m": 12000,
+              "duration_s": 3600,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:null:curr:2"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-04",
+              "weekday": 3,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-05",
+              "weekday": 4,
+              "state": "partial",
+              "distance_m": null,
+              "duration_s": 2400,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:null:curr:4"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-06",
+              "weekday": 5,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-07",
+              "weekday": 6,
+              "state": "active",
+              "distance_m": 10000,
+              "duration_s": 3000,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:null:curr:6"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-08",
+              "weekday": 7,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            }
+          ],
+          "activities": [
+            {
+              "id": "demo:null:curr:2",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-11-03T09:00:00+03:00",
+              "started_at_utc": "2026-11-03T06:00:00Z",
+              "distance_m": 12000,
+              "duration_s": 3600,
+              "url": "/api/v1/activities/demo:null:curr:2"
+            },
+            {
+              "id": "demo:null:curr:4",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-11-05T21:00:00+03:00",
+              "started_at_utc": "2026-11-05T18:00:00Z",
+              "distance_m": null,
+              "duration_s": 2400,
+              "url": "/api/v1/activities/demo:null:curr:4"
+            },
+            {
+              "id": "demo:null:curr:6",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-11-07T10:00:00+03:00",
+              "started_at_utc": "2026-11-07T07:00:00Z",
+              "distance_m": 10000,
+              "duration_s": 3000,
+              "url": "/api/v1/activities/demo:null:curr:6"
+            }
+          ]
+        },
+        "previous": {
+          "week_start": "2026-10-26",
+          "week_end": "2026-11-01",
+          "starts_at": "2026-10-26T00:00:00+03:00",
+          "ends_at": "2026-11-02T00:00:00+03:00",
+          "coverage_status": "complete",
+          "covered_days": 7,
+          "total_m": 25000,
+          "duration_s": 7500,
+          "sessions": 2,
+          "days": [
+            {
+              "date": "2026-10-26",
+              "weekday": 1,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-10-27",
+              "weekday": 2,
+              "state": "active",
+              "distance_m": 10000,
+              "duration_s": 3000,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:null:prev:2"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-10-28",
+              "weekday": 3,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-10-29",
+              "weekday": 4,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-10-30",
+              "weekday": 5,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-10-31",
+              "weekday": 6,
+              "state": "active",
+              "distance_m": 15000,
+              "duration_s": 4500,
+              "sessions": 1,
+              "activity_ids": [
+                "demo:null:prev:6"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-11-01",
+              "weekday": 7,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            }
+          ],
+          "activities": [
+            {
+              "id": "demo:null:prev:2",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-10-27T09:00:00+03:00",
+              "started_at_utc": "2026-10-27T06:00:00Z",
+              "distance_m": 10000,
+              "duration_s": 3000,
+              "url": "/api/v1/activities/demo:null:prev:2"
+            },
+            {
+              "id": "demo:null:prev:6",
+              "source": "demo",
+              "sport": "run",
+              "started_at": "2026-10-31T10:00:00+03:00",
+              "started_at_utc": "2026-10-31T07:00:00Z",
+              "distance_m": 15000,
+              "duration_s": 4500,
+              "url": "/api/v1/activities/demo:null:prev:6"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "previous.total_m": [
+          "demo:null:prev:2",
+          "demo:null:prev:6"
+        ]
+      }
+    }
+  }
+}

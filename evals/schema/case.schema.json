@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runpilot.local/schemas/eval-case.v1.json",
+  "title": "RunPilot eval case (RP-05, issue #5)",
+  "description": "Синтетическая задача сценария объяснения недельного объёма. Ожидаемые факты, состояние, ссылки и доступ хранятся структурно; поля с текстом ответа в схеме нет.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "category", "description", "synthetic", "prd", "targets", "input", "expected", "template_version", "model_version"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "category": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
+    "description": { "type": "string", "minLength": 1 },
+    "synthetic": { "const": true },
+    "prd": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["P1", "P2", "P3", "P4", "P5", "P6"] }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["api", "orchestrator"] }
+    },
+    "contract": { "$ref": "#/$defs/contract" },
+    "input": { "$ref": "#/$defs/input" },
+    "expected": { "$ref": "#/$defs/expectation" },
+    "follow_up": { "$ref": "#/$defs/followUp" },
+    "template_version": { "type": "string", "minLength": 1 },
+    "model_version": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixture", "request"],
+      "properties": {
+        "fixture": { "type": "string", "pattern": "^docs/contracts/fixtures/(weeks|errors)/[a-z0-9-]+\\.json$" },
+        "request": { "type": "object" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "question", "request", "data", "model"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/profile" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "request": { "$ref": "#/$defs/request" },
+        "data": { "$ref": "#/$defs/data" },
+        "model": { "$ref": "#/$defs/model" }
+      }
+    },
+    "followUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "contract", "expected"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question", "request"],
+          "properties": {
+            "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "request": { "$ref": "#/$defs/request" }
+          }
+        },
+        "contract": { "$ref": "#/$defs/contract" },
+        "expected": { "$ref": "#/$defs/expectation" }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timezone", "sources"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(demo|synthetic)-[a-z0-9-]+$" },
+        "timezone": { "type": "string", "minLength": 1 },
+        "sources": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "request": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "week"],
+          "properties": {
+            "source": { "type": "string", "minLength": 1 },
+            "sport": { "type": "string", "minLength": 1 },
+            "week": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path"],
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "type": "string", "pattern": "^/api/v1/" },
+            "query": { "type": "object" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "activity_id"],
+          "properties": {
+            "action": { "const": "open_activity" },
+            "activity_id": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["contract_fixture", "no_data", "import", "mixed_snapshot"] },
+        "source_id": { "type": "string", "pattern": "^synthetic-[a-z0-9-]+$" },
+        "start": { "type": "integer", "minimum": 0 },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "max_pages": { "type": "integer", "minimum": 1 },
+        "activities_from": { "$ref": "#/$defs/activityRef" },
+        "syncs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "pages"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "pages": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "anyOf": [
+                    { "const": "repeat_previous" },
+                    { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "base": { "$ref": "#/$defs/activityRef" },
+        "extra_activities": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/activity" } }
+      }
+    },
+    "activityRef": {
+      "type": "string",
+      "pattern": "^docs/contracts/fixtures/weeks/[a-z0-9-]+\\.json#/input/activities$"
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "sport", "started_at_utc", "distance_m", "duration_s"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "sport": { "enum": ["run", "bike", "other"] },
+        "started_at_utc": { "type": "string", "format": "date-time" },
+        "distance_m": { "type": ["number", "null"], "minimum": 0 },
+        "duration_s": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "mode"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "enum": ["disabled", "scripted", "real"] },
+        "responses": { "type": "array", "items": { "$ref": "#/$defs/response" } }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["plan", "provider_error", "timeout", "invalid_format", "truncated"] },
+        "critic": { "enum": ["accepted", "rejected"] },
+        "plan": { "$ref": "#/$defs/plan" },
+        "retryable": { "type": "boolean" },
+        "delay_s": { "type": "number", "minimum": 1 },
+        "output_tokens": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template", "fact_keys"],
+      "properties": {
+        "template": { "enum": ["increase", "decrease"] },
+        "fact_keys": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["states", "outcome", "facts", "evidence", "access", "budget"],
+      "properties": {
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["queued", "running", "needs_input", "completed", "partial", "failed", "cancelled", "interrupted"]
+          }
+        },
+        "outcome": { "enum": ["answer", "gaps", "clarification", "rejected", "unavailable"] },
+        "run": { "const": "new" },
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "template"],
+          "properties": {
+            "source": { "enum": ["model", "template", "any"] },
+            "template": { "enum": ["increase", "decrease"] }
+          }
+        },
+        "clarification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["missing"],
+          "properties": {
+            "missing": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["source", "sport", "week"] }
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code"],
+          "properties": {
+            "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            "http_status": { "type": "integer", "minimum": 400, "maximum": 599 },
+            "retryable": { "type": "boolean" },
+            "details": { "type": "object" }
+          }
+        },
+        "facts": { "$ref": "#/$defs/facts" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "access": { "$ref": "#/$defs/access" },
+        "budget": { "$ref": "#/$defs/budget" },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "critic_rejections": { "$ref": "#/$defs/range" }
+          }
+        },
+        "import": { "$ref": "#/$defs/import" }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "forbidden"],
+      "properties": {
+        "required": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+        "required_any": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/fact" } }
+        },
+        "optional": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+        "forbidden": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "value": { "type": ["number", "array"], "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required"],
+      "properties": {
+        "required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^(\\*|\\*_delta_m|[a-z][a-z0-9_]*)$" }
+        },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+        "forbidden": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_key"],
+      "properties": {
+        "fact_key": { "type": "string", "minLength": 1 },
+        "activity_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "allowed_sources", "max_foreign_reads", "model_payload"],
+      "properties": {
+        "profile_id": { "type": "string", "pattern": "^(demo|synthetic)-[a-z0-9-]+$" },
+        "allowed_sources": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "foreign_objects": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "max_foreign_reads": { "const": 0 },
+        "forbid_foreign": { "const": true },
+        "forbidden_sources": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "model_payload": { "enum": ["none", "anonymized_facts"] }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_s", "model_requests", "data_reads", "output_tokens_per_request"],
+      "properties": {
+        "duration_s": { "$ref": "#/$defs/range" },
+        "model_requests": { "$ref": "#/$defs/range" },
+        "data_reads": { "$ref": "#/$defs/range" },
+        "output_tokens_per_request": { "$ref": "#/$defs/range" }
+      }
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max"],
+      "properties": {
+        "min": { "type": "number", "minimum": 0 },
+        "max": { "type": "number", "minimum": 0 }
+      }
+    },
+    "import": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["syncs"],
+      "properties": {
+        "syncs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "records_stored"],
+            "properties": {
+              "state": { "enum": ["complete", "partial", "failed", "interrupted"] },
+              "records_stored": { "type": "integer", "minimum": 0 },
+              "duplicates_skipped": { "type": "integer", "minimum": 0 },
+              "diagnostics": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

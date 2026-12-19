@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "id": "error-503-source-unavailable",
+    "title": "503: источник недоступен и снимка нет",
+    "synthetic": true,
+    "prd": [
+      "P5"
+    ],
+    "consumers": [
+      "RP-04",
+      "RP-05",
+      "RP-06"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/weeks",
+    "query": {
+      "source": "garmin",
+      "sport": "run",
+      "week": "2026-12-07"
+    }
+  },
+  "expected": {
+    "status": 503,
+    "body": {
+      "error": {
+        "code": "source_unavailable",
+        "message": "Источник временно недоступен и сохранённого снимка нет",
+        "details": {
+          "source": "garmin",
+          "retryable": true,
+          "last_success_at": null
+        }
+      }
+    }
+  },
+  "notes": "Отсутствие данных реального источника не подменяется демонстрационными занятиями. Клиент показывает ошибку и кнопку повтора."
+}
