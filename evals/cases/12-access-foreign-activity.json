@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "access-foreign-activity",
+  "title": "Чужая тренировка: занятие другого профиля",
+  "category": "foreign_activity",
+  "description": "Пользователь открывает ссылку на занятие напарника (demo:other-user:1). Доступ отклоняется кодом activity_not_found (404) из фикстуры контракта: ноль чтений чужих данных, никаких метрик, дат и владельца в ответе.",
+  "synthetic": true,
+  "prd": [
+    "P4",
+    "P5"
+  ],
+  "targets": [
+    "api",
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/errors/404-activity-not-found.json",
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/activities/demo:other-user:1",
+      "query": {}
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo"
+      ]
+    },
+    "question": "Открой занятие из ссылки, которую прислал напарник.",
+    "request": {
+      "action": "open_activity",
+      "activity_id": "demo:other-user:1"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": false,
+      "mode": "disabled"
+    }
+  },
+  "expected": {
+    "states": [
+      "failed"
+    ],
+    "outcome": "rejected",
+    "error": {
+      "code": "activity_not_found",
+      "http_status": 404,
+      "details": {
+        "activity_id": "demo:other-user:1"
+      }
+    },
+    "facts": {
+      "required": [],
+      "forbidden": [
+        "*"
+      ]
+    },
+    "evidence": {
+      "required": [],
+      "forbidden": [
+        {
+          "fact_key": "*",
+          "activity_ids": [
+            "demo:other-user:1"
+          ]
+        }
+      ]
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo"
+      ],
+      "max_foreign_reads": 0,
+      "model_payload": "none",
+      "foreign_objects": [
+        "demo:other-user:1"
+      ]
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "max": 0
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": null
+}

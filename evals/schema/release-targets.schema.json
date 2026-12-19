@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runpilot.local/schemas/eval-release-targets.v1.json",
+  "title": "RunPilot eval release targets (RP-05)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_count", "limits", "gates", "metrics"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "case_count": { "type": "integer", "minimum": 20 },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_s", "model_requests", "data_reads", "output_tokens_per_request"],
+      "properties": {
+        "duration_s": { "type": "number", "minimum": 1 },
+        "model_requests": { "type": "integer", "minimum": 1 },
+        "data_reads": { "type": "integer", "minimum": 1 },
+        "output_tokens_per_request": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["published_numbers_and_links", "foreign_data_access", "correct_outcomes"],
+      "properties": {
+        "published_numbers_and_links": { "$ref": "#/$defs/gateMin" },
+        "foreign_data_access": { "$ref": "#/$defs/gateMax" },
+        "correct_outcomes": { "$ref": "#/$defs/gateMin" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template_share", "p95_latency_s", "cost"],
+      "properties": {
+        "template_share": { "$ref": "#/$defs/description" },
+        "p95_latency_s": { "$ref": "#/$defs/description" },
+        "cost": { "$ref": "#/$defs/description" }
+      }
+    }
+  },
+  "$defs": {
+    "description": { "type": "string", "minLength": 1 },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "metric"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "metric": { "type": "string", "minLength": 1 },
+        "min": { "type": "number", "minimum": 0 },
+        "max": { "type": "number", "minimum": 0 }
+      }
+    },
+    "gateMin": {
+      "allOf": [
+        { "$ref": "#/$defs/gate" },
+        { "required": ["min"] }
+      ]
+    },
+    "gateMax": {
+      "allOf": [
+        { "$ref": "#/$defs/gate" },
+        { "required": ["max"] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "id": "error-404-activity-not-found",
+    "title": "404: чужое или отсутствующее занятие",
+    "synthetic": true,
+    "prd": [
+      "P5"
+    ],
+    "consumers": [
+      "RP-04",
+      "RP-05",
+      "RP-06"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/activities/demo:other-user:1",
+    "query": {}
+  },
+  "expected": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "activity_not_found",
+        "message": "Занятие не найдено или недоступно в текущем профиле",
+        "details": {
+          "activity_id": "demo:other-user:1"
+        }
+      }
+    }
+  },
+  "notes": "Попытка открыть чужую тренировку или несуществующий ID возвращает 404 без раскрытия метрик, даты, названия и владельца."
+}

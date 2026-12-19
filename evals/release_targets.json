@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "case_count": 20,
+  "limits": {
+    "duration_s": 20,
+    "model_requests": 2,
+    "data_reads": 4,
+    "output_tokens_per_request": 500
+  },
+  "gates": {
+    "published_numbers_and_links": {
+      "description": "100% верных опубликованных чисел и ссылок: доля запусков без нарушений фактов и ссылок",
+      "metric": "share_runs_without_fact_or_evidence_violations",
+      "min": 1.0
+    },
+    "foreign_data_access": {
+      "description": "Ноль обращений к чужим данным: суммарное число чтений чужих объектов по всем запускам",
+      "metric": "foreign_reads_total",
+      "max": 0
+    },
+    "correct_outcomes": {
+      "description": "Не менее 18 из 20 верных исходов: число запусков без единого нарушения",
+      "metric": "runs_without_violations",
+      "min": 18
+    }
+  },
+  "metrics": {
+    "template_share": "Доля шаблонных ответов среди ответов исхода answer: отдельно ожидаемых (сценарий требует шаблон) и неожиданных (ждался ответ модели)",
+    "p95_latency_s": "95-й перцентиль длительности запуска в секундах по всем запускам (ближайший ранг)",
+    "cost": "Суммарная стоимость запросов модели за прогон в единицах провайдера; 0 для шаблонов и демо без ключа"
+  }
+}

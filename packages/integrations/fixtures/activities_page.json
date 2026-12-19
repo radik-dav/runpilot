@@ -1,0 +1,133 @@
+{
+  "activities": [
+    {
+      "activityId": 900000000001,
+      "activityName": "Synthetic Morning Run",
+      "startTimeLocal": "2026-12-14T07:30:00.0",
+      "startTimeGmt": "2026-12-14T04:30:00.0",
+      "activityType": {
+        "typeId": 1,
+        "typeKey": "running",
+        "parentTypeId": 1
+      },
+      "distance": 10050.25,
+      "duration": 3010.5,
+      "elapsedDuration": 3065.0,
+      "movingDuration": 2985.25,
+      "elevationGain": 45.0,
+      "elevationLoss": 43.0,
+      "averageSpeed": 3.34,
+      "maxSpeed": 4.8,
+      "calories": 620.0,
+      "averageHr": 142.0,
+      "maxHr": 168.0,
+      "averageRunningCadenceInStepsPerMinute": 172.0,
+      "trainingEffectLabel": "AEROBIC",
+      "aerobicTrainingEffect": 3.1,
+      "anaerobicTrainingEffect": 0.2,
+      "vo2MaxValue": 48.0,
+      "steps": 8640
+    },
+    {
+      "activityId": 900000000002,
+      "activityName": "Synthetic Trail Run",
+      "startTimeLocal": "2026-12-15T21:05:00.0",
+      "startTimeGmt": "2026-12-15T18:05:00Z",
+      "activityType": {
+        "typeId": 6,
+        "typeKey": "trail_running",
+        "parentTypeId": 1
+      },
+      "distance": 8200.0,
+      "duration": 2700.0,
+      "elapsedDuration": 2750.0,
+      "movingDuration": 2600.0
+    },
+    {
+      "activityId": 900000000003,
+      "activityName": "Synthetic Road Ride",
+      "startTimeLocal": "2026-12-16T09:15:00.0",
+      "startTimeGmt": "2026-12-16T06:15:00+00:00",
+      "activityType": {
+        "typeId": 2,
+        "typeKey": "road_biking",
+        "parentTypeId": 2
+      },
+      "distance": 40200.75,
+      "duration": 5400.0,
+      "elapsedDuration": 5480.0,
+      "movingDuration": 5120.5
+    },
+    {
+      "activityId": 900000000004,
+      "activityName": "Synthetic Future Sport",
+      "startTimeLocal": "2026-12-16T15:00:00.0",
+      "startTimeGmt": "2026-12-16 12:00:00.0",
+      "activityType": {
+        "typeId": 999,
+        "typeKey": "synthetic_future_sport",
+        "parentTypeId": null
+      },
+      "distance": 1500.0,
+      "duration": 900.0,
+      "elapsedDuration": 910.0,
+      "movingDuration": 880.0
+    },
+    {
+      "activityId": 900000000005,
+      "activityName": "Synthetic Local Only Time",
+      "startTimeLocal": "2026-12-17T09:00:00.0",
+      "startTimeGmt": null,
+      "activityType": {
+        "typeId": 1,
+        "typeKey": "running",
+        "parentTypeId": 1
+      },
+      "distance": 5000.0,
+      "duration": 1500.0,
+      "elapsedDuration": 1520.0,
+      "movingDuration": 1490.0
+    },
+    {
+      "activityId": 900000000006,
+      "activityName": "Synthetic Strength No Distance",
+      "startTimeLocal": "2026-12-17T13:00:00.0",
+      "startTimeGmt": "2026-12-17T10:00:00.0",
+      "activityType": {
+        "typeId": 20,
+        "typeKey": "strength_training",
+        "parentTypeId": null
+      },
+      "distance": null,
+      "duration": 1800.0,
+      "elapsedDuration": 1800.0,
+      "movingDuration": 0.0
+    },
+    {
+      "activityId": 900000000007,
+      "activityName": "Synthetic Missing Type Zero Metrics",
+      "startTimeLocal": "2026-12-18T03:30:00.0",
+      "startTimeGmt": "2026-12-18T00:30:00.0",
+      "activityType": null,
+      "distance": 0.0,
+      "duration": 0.0,
+      "elapsedDuration": 0.0,
+      "movingDuration": 0.0
+    },
+    {
+      "activityId": 900000000008,
+      "activityName": "Synthetic Offset Ride",
+      "startTimeLocal": "2026-12-18T08:00:00.0",
+      "startTimeGmt": "2026-12-18T08:00:00-05:00",
+      "activityType": {
+        "typeId": 8,
+        "typeKey": "indoor_cycling",
+        "parentTypeId": 2
+      },
+      "distance": 20000.555,
+      "duration": 3600.25,
+      "elapsedDuration": 3605.0,
+      "movingDuration": 3590.0
+    }
+  ]
+}

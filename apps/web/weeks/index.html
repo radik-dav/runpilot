@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunPilot · Сравнение недель</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <strong class="brand">RunPilot</strong>
+      <p class="source">Источник: <span id="source-name" class="source__name"></span> <span id="source-badge" class="badge" hidden>демо</span></p>
+    </header>
+    <main>
+      <h1>Сравнение недель</h1>
+      <div class="controls">
+        <fieldset class="sport">
+          <legend>Вид спорта</legend>
+          <label class="pill"><input type="radio" name="sport" value="run" checked><span>Бег</span></label>
+          <label class="pill"><input type="radio" name="sport" value="bike"><span>Велосипед</span></label>
+        </fieldset>
+        <div class="week">
+          <label for="week">Неделя</label>
+          <select id="week"></select>
+        </div>
+      </div>
+      <div id="result" class="result" tabindex="-1" aria-busy="true">
+        <div class="state">
+          <span class="spinner" aria-hidden="true"></span>
+          <h2 class="state__title">Загрузка…</h2>
+        </div>
+      </div>
+    </main>
+  </div>
+  <p id="status" class="vh" role="status"></p>
+  <div id="alert" class="vh" role="alert"></div>
+  <dialog id="activity" class="activity" aria-labelledby="activity-title">
+    <div class="activity__content" aria-live="polite"></div>
+    <form class="activity__actions" method="dialog">
+      <button class="btn btn--secondary" value="close">Закрыть</button>
+    </form>
+  </dialog>
+</body>
+</html>

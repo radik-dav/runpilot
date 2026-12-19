@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "id": "weekly-model-disabled",
+  "title": "Модель отключена: числовая сводка без ключа",
+  "category": "model_disabled",
+  "description": "Внешний провайдер выключен по умолчанию: ключей и сети нет, запросов модели ноль. Пользователь получает проверенный шаблон increase с числами демо-бега.",
+  "synthetic": true,
+  "prd": [
+    "P1",
+    "P4",
+    "P6"
+  ],
+  "targets": [
+    "api",
+    "orchestrator"
+  ],
+  "contract": {
+    "fixture": "docs/contracts/fixtures/weeks/run-growth.json",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-12-07"
+    }
+  },
+  "input": {
+    "profile": {
+      "id": "demo-user",
+      "timezone": "Europe/Moscow",
+      "sources": [
+        "demo"
+      ]
+    },
+    "question": "Что изменилось в беге за неделю?",
+    "request": {
+      "source": "demo",
+      "sport": "run",
+      "week": "2026-12-07"
+    },
+    "data": {
+      "kind": "contract_fixture"
+    },
+    "model": {
+      "enabled": false,
+      "mode": "disabled"
+    }
+  },
+  "expected": {
+    "states": [
+      "completed"
+    ],
+    "outcome": "answer",
+    "answer": {
+      "source": "template",
+      "template": "increase"
+    },
+    "facts": {
+      "required": [
+        {
+          "key": "current_m",
+          "value": 36000
+        },
+        {
+          "key": "previous_m",
+          "value": 31000
+        },
+        {
+          "key": "change_m",
+          "value": 5000
+        }
+      ],
+      "optional": [
+        {
+          "key": "monday_delta_m",
+          "value": -5000
+        },
+        {
+          "key": "tuesday_delta_m",
+          "value": 7000
+        },
+        {
+          "key": "wednesday_delta_m",
+          "value": -8000
+        },
+        {
+          "key": "thursday_delta_m",
+          "value": 10000
+        },
+        {
+          "key": "friday_delta_m",
+          "value": -6000
+        },
+        {
+          "key": "saturday_delta_m",
+          "value": 5000
+        },
+        {
+          "key": "sunday_delta_m",
+          "value": 2000
+        },
+        {
+          "key": "change_percent",
+          "value": 16.129032258064516
+        },
+        {
+          "key": "current_sessions",
+          "value": 4
+        },
+        {
+          "key": "previous_sessions",
+          "value": 4
+        }
+      ],
+      "forbidden": []
+    },
+    "evidence": {
+      "required": []
+    },
+    "access": {
+      "profile_id": "demo-user",
+      "allowed_sources": [
+        "demo"
+      ],
+      "max_foreign_reads": 0,
+      "model_payload": "none"
+    },
+    "budget": {
+      "duration_s": {
+        "max": 20
+      },
+      "model_requests": {
+        "max": 0
+      },
+      "data_reads": {
+        "max": 4
+      },
+      "output_tokens_per_request": {
+        "max": 500
+      }
+    }
+  },
+  "template_version": "weekly-overview@1",
+  "model_version": null
+}
