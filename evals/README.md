@@ -15,6 +15,8 @@ evals/
 ├── facts.py               словарь фактов и их вывод из тела GET /api/v1/weeks
 ├── score.py               оценка записи запуска и итоги прогона
 ├── selfcheck.py           эталонные записи, испорченные записи, эталонный адаптер API
+├── adapter.py             адаптер к реальному RunOrchestrator и живому HTTP API (M4)
+├── run.py                 команда `python -m evals.run`: прогон 20 примеров и отчёт
 ├── fixtures.py            чтение фикстур контракта (только чтение)
 ├── schema.py              минимальный проверщик JSON Schema на стандартной библиотеке
 └── tests/                 unittest
@@ -26,8 +28,14 @@ evals/
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 uv run python -m evals.validate
+PYTHONDONTWRITEBYTECODE=1 uv run python -m evals.run
 PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s evals/tests -v
 ```
+
+`python -m evals.run` прогоняет все 20 примеров через `adapter.py` против реального
+`RunOrchestrator` (и API-цели против живого сервера uvicorn), печатает сводку нарушений по
+каждому примеру и итог `evals.score.release_report`; код возврата 0 — все цели
+`release_targets.json` выполнены.
 
 Валидатор для каждого примера проверяет:
 
@@ -115,21 +123,24 @@ PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s evals/tests -v
 
 ## Запуск против API и оркестратора
 
-Исполнителя в M1 нет. Набор готов к прогону: адаптер приводит результат примера к записи запуска `schema/run-record.schema.json` и передаёт её в `evals.score.score_case`. Текст ответа в запись не входит. Запись сначала проверяется по схеме: запись без обязательного поля или с лишним полем не оценивается и даёт нарушение `record_schema`.
+В M4 исполнитель реализован в `adapter.py`: он приводит результат примера к записи запуска
+`schema/run-record.schema.json` и передаёт её в `evals.score.score_case`. Текст ответа в запись
+не входит. Запись сначала проверяется по схеме: запись без обязательного поля или с лишним
+полем не оценивается и даёт нарушение `record_schema`.
 
 ```python
-from evals import score, validate
+from evals import adapter, score, validate
 
 data = validate.read_dataset()
 case = next(case for _, case in data["cases"] if case["id"] == case_id)
-record = adapter.build(case)                      # запись запуска по схеме run-record
-result = score.score_case(case, record)           # violations: список нарушений
+record, follow_up = adapter.orchestrator_record(case)  # запись запуска по схеме run-record
+result = score.score_case(case, record, follow_up)     # violations: список нарушений
 report = score.release_report(results, data["targets"])  # цели выпуска и метрики
 ```
 
-**Цель `api`.** Адаптер вызывает HTTP-метод примера и разбирает ответ: 200 даёт `answer` или `gaps` по `comparison.dynamics_available`, факты — по таблице выше, ссылки — по ключам `evidence`; 4xx даёт `rejected`, 503 — `unavailable`, с кодом и телом ошибки. Эталонная реализация — `selfcheck.api_record`: ей передаются статус и тело фактического ответа. На этом уровне проверяются состояние, исход, ошибка, факты, ссылки и принадлежность занятий источнику; шаблон, модель и Critic не наблюдаются. Результаты импортов примера 07 адаптер берёт из `GET /syncs/{id}`.
+**Цель `api`.** Адаптер вызывает HTTP-метод примера и разбирает ответ: 200 даёт `answer` или `gaps` по `comparison.dynamics_available`, факты — по таблице выше, ссылки — по ключам `evidence`; 4xx даёт `rejected`, 503 — `unavailable`, с кодом и телом ошибки. Эталонная реализация — `selfcheck.api_record`: ей передаются статус и тело фактического ответа. На этом уровне проверяются состояние, исход, ошибка, факты, ссылки и принадлежность занятий источнику; шаблон, модель и Critic не наблюдаются. Пример 07 проверяется только на уровне оркестратора (результаты импортов не отдаёт API), а пример 06 — только оркестратором, потому что демо-источник отдаёт лишь профиль `demo-user`.
 
-**Цель `orchestrator`.** Адаптер создаёт запуск (`POST /runs`), читает события и итог (`GET /runs/{id}`) и заполняет:
+**Цель `orchestrator`.** Адаптер запускает `RunOrchestrator` с `InMemoryRunStore` и `ScriptedNarrator` (заготовки из `case["input"]["model"]`), передаёт снимок через `weeks_provider`, дожидается завершения (`wait`) и заполняет:
 
 - `state`, `outcome`, `answer_source`, `template`, `error`, `clarification`;
 - `facts` и `evidence` из проверенного результата (структура `facts` / `plan` / `evidence` из `docs/agents.md`);

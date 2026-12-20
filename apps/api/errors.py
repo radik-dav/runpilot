@@ -103,6 +103,19 @@ def activity_not_found(activity_id: str) -> ApiError:
     return ApiError(404, "activity_not_found", ACTIVITY_NOT_FOUND, {"activity_id": activity_id})
 
 
+def run_not_found(run_id: str) -> ApiError:
+    return ApiError(404, "run_not_found", "Запуск не найден или недоступен в текущем профиле", {"run_id": run_id})
+
+
+def invalid_feedback(field: str) -> ApiError:
+    return ApiError(
+        422,
+        "invalid_feedback",
+        "Оценка должна задавать helpful, а при отрицательной оценке — причину",
+        {"field": field},
+    )
+
+
 def invalid_input(error: InvalidInputError) -> ApiError:
     """Недопустимые `week` и `sport` расчёт описывает в полях контракта: код, сообщение, `reason`."""
     details = {"field": error.field, "value": error.value}

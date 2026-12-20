@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { SourceError, parseDelaySpec } from '../../src/lib/domain/errors.ts';
 import { createHttpClient } from '../../src/lib/domain/http.ts';
 import { toUtcDate } from '../../src/lib/domain/format.ts';
-import type { SourceResponse, SourcesResponse, SyncResponse } from '../../src/lib/domain/types.ts';
+import type { FeedbackResponse, RunResponse, SourceResponse, SourcesResponse, SyncResponse } from '../../src/lib/domain/types.ts';
 import { createFetch, installGlobals, jsonResponse, textResponse } from './page.ts';
 import { errorFixtures, sourceFixture, weekFixture } from './contract.ts';
 
@@ -165,4 +165,84 @@ test('ошибка запуска чтения в форме контракта 
 		assert.deepEqual(error.envelope, fixture.expected.body);
 		return true;
 	});
+});
+
+// --- M4: запуски объяснений ---
+
+function runFixture(): RunResponse {
+	return {
+		schema_version: '1.0',
+		run: {
+			id: '00000000-0000-4000-8000-000000000010',
+			source: 'demo',
+			sport: 'run',
+			week: '2026-12-07',
+			state: 'completed',
+			outcome: 'answer',
+			question: null,
+			answer_source: 'template',
+			template: 'increase',
+			template_version: 'weekly-overview@1',
+			model_version: null,
+			text: 'За неделю вы пробежали 36 км против 31 км неделей ранее.',
+			facts: { current_m: 36000, previous_m: 31000, change_m: 5000 },
+			evidence: { sunday_delta_m: ['demo:previous:7', 'demo:current:7'] },
+			error: null,
+			clarification: null,
+			access: {},
+			checks: {},
+			metrics: { model_requests: 0 },
+			feedback: null,
+			created_at: '2026-12-20T09:00:00Z',
+			started_at: '2026-12-20T09:00:00Z',
+			finished_at: '2026-12-20T09:00:01Z',
+		},
+	};
+}
+
+test('createRun отправляет POST /api/v1/runs и возвращает ресурс запуска', async t => {
+	const body = runFixture();
+	const calls = await withFetch(t, () => jsonResponse(202, body));
+	const created = await createHttpClient().createRun({ source: 'demo', sport: 'run', week: '2026-12-07' });
+	assert.deepEqual(created, body);
+	assert.deepEqual(calls, [{
+		url: '/api/v1/runs',
+		options: {
+			cache: 'no-store',
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: '{"source":"demo","sport":"run","week":"2026-12-07"}',
+		},
+	}]);
+});
+
+test('getRun запрашивает /api/v1/runs/{id}', async t => {
+	const body = runFixture();
+	const id = body.run.id;
+	const calls = await withFetch(t, () => jsonResponse(200, body));
+	assert.deepEqual(await createHttpClient().getRun(id), body);
+	assert.deepEqual(calls, [{ url: `/api/v1/runs/${id}`, options: { cache: 'no-store' } }]);
+});
+
+test('sendFeedback отправляет POST /api/v1/runs/{id}/feedback', async t => {
+	const body: FeedbackResponse = {
+		schema_version: '1.0',
+		feedback: {
+			run_id: 'run-1',
+			helpful: false,
+			reason: 'wrong_number',
+			updated_at: '2026-12-20T09:00:00Z',
+		},
+	};
+	const calls = await withFetch(t, () => jsonResponse(200, body));
+	assert.deepEqual(await createHttpClient().sendFeedback('run-1', { helpful: false, reason: 'wrong_number' }), body);
+	assert.deepEqual(calls, [{
+		url: '/api/v1/runs/run-1/feedback',
+		options: {
+			cache: 'no-store',
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: '{"helpful":false,"reason":"wrong_number"}',
+		},
+	}]);
 });

@@ -3,6 +3,8 @@
 import { SourceError, delayFor, parseDelaySpec, type DelaySpec } from './errors.ts';
 import type {
 	ActivityCard,
+	FeedbackResponse,
+	RunResponse,
 	SourceResponse,
 	SourcesResponse,
 	SyncResponse,
@@ -12,6 +14,7 @@ import type {
 const WEEKS_URL = '/api/v1/weeks';
 const SOURCES_URL = '/api/v1/sources';
 const SYNCS_URL = '/api/v1/syncs';
+const RUNS_URL = '/api/v1/runs';
 
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -30,6 +33,9 @@ export interface HttpClient {
 	getSync(id: string): Promise<SyncResponse>;
 	disconnectSource(id: string): Promise<SourceResponse>;
 	deleteSource(id: string): Promise<void>;
+	createRun(input: { source: string; sport?: string | null; week?: string | null }): Promise<RunResponse>;
+	getRun(id: string): Promise<RunResponse>;
+	sendFeedback(id: string, feedback: { helpful: boolean; reason?: string | null }): Promise<FeedbackResponse>;
 }
 
 export function createHttpClient({ delay = parseDelaySpec('') }: { delay?: DelaySpec } = {}): HttpClient {
@@ -61,6 +67,23 @@ export function createHttpClient({ delay = parseDelaySpec('') }: { delay?: Delay
 				method: 'DELETE',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ source: id }),
+			});
+		},
+		createRun(input) {
+			return request<RunResponse>(RUNS_URL, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(input),
+			});
+		},
+		getRun(id) {
+			return request<RunResponse>(`${RUNS_URL}/${id}`);
+		},
+		sendFeedback(id, feedback) {
+			return request<FeedbackResponse>(`${RUNS_URL}/${id}/feedback`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(feedback),
 			});
 		},
 	};
