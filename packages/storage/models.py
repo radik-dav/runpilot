@@ -1,7 +1,7 @@
 """Записи хранилища: метрики — Decimal, моменты — datetime с зоной (UTC), идентификаторы — UUID."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
@@ -9,10 +9,23 @@ from uuid import UUID
 Sport = Literal["run", "bike", "other"]
 SourceState = Literal["active", "disconnected"]
 SyncState = Literal["running", "complete", "partial", "failed", "interrupted"]
+RunState = Literal[
+    "queued", "running", "needs_input", "completed", "partial", "failed", "cancelled", "interrupted"
+]
+RunOutcome = Literal["answer", "gaps", "clarification", "rejected", "unavailable"]
+RunEventKind = Literal["started", "step", "warning", "result", "done"]
+FeedbackReason = Literal["wrong_number", "missing_activity", "unclear_explanation"]
 
 SPORTS: tuple[str, ...] = ("run", "bike", "other")
 FINISHED_SYNC_STATES: tuple[str, ...] = ("complete", "partial", "failed", "interrupted")
 SUCCESSFUL_SYNC_STATES: tuple[str, ...] = ("complete", "partial")
+RUN_STATES: tuple[str, ...] = (
+    "queued", "running", "needs_input", "completed", "partial", "failed", "cancelled", "interrupted"
+)
+ACTIVE_RUN_STATES: tuple[str, ...] = ("queued", "running")
+RUN_OUTCOMES: tuple[str, ...] = ("answer", "gaps", "clarification", "rejected", "unavailable")
+RUN_EVENT_KINDS: tuple[str, ...] = ("started", "step", "warning", "result", "done")
+FEEDBACK_REASONS: tuple[str, ...] = ("wrong_number", "missing_activity", "unclear_explanation")
 ERROR_SOURCE_DISCONNECTED = "source_disconnected"
 ERROR_PROCESS_RESTARTED = "process_restarted"
 
@@ -87,3 +100,49 @@ class ActivityRecord:
 class CoverageInterval:
     covered_from: datetime
     covered_until: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Run:
+    """Запуск объяснения недели; `metrics` — объект, `snapshot`/`result` допускают NULL."""
+
+    id: UUID
+    source_id: UUID | None
+    source_key: str
+    sport: str | None
+    week_start: date | None
+    timezone: str
+    state: RunState
+    outcome: RunOutcome | None
+    question: str | None
+    snapshot: dict[str, Any] | None
+    result: dict[str, Any] | None
+    model: str | None
+    template_version: str | None
+    error_code: str | None
+    clarification: dict[str, Any] | None
+    metrics: dict[str, Any]
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class RunEvent:
+    """Событие журнала запуска; `seq` монотонно растёт в пределах запуска."""
+
+    run_id: UUID
+    seq: int
+    kind: RunEventKind
+    payload: dict[str, Any]
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class RunFeedback:
+    """Оценка ответа: одна на запуск, повторная оценка заменяет прежнюю."""
+
+    run_id: UUID
+    helpful: bool
+    reason: FeedbackReason | None
+    updated_at: datetime

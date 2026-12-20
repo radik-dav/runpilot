@@ -22,6 +22,7 @@
 		weekdayParam,
 	} from './presentation.ts';
 	import { createActivityController } from './activity-controller.ts';
+	import ExplanationPanel from '../explanations/ExplanationPanel.svelte';
 	import ActivityDialog from './ActivityDialog.svelte';
 	import DayDetails from './DayDetails.svelte';
 	import WeekChart from './WeekChart.svelte';
@@ -295,6 +296,17 @@
 				<WeekTable {body} />
 			{/if}
 		</div>
+
+	{#if body}
+		<ExplanationPanel
+			source={source}
+			sport={sport}
+			week={week}
+			client={client}
+			onOpenActivity={(activityId) => openActivity(`/api/v1/activities/${activityId}`)}
+		/>
+	{/if}
+
 	<p class="vh" role="status">{statusText}</p>
 	<p class="vh" role="alert">{alertText}</p>
 

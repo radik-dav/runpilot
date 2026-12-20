@@ -22,7 +22,9 @@
             "sync_not_found",
             "source_disconnected",
             "confirmation_required",
-            "storage_unavailable"
+            "storage_unavailable",
+            "run_not_found",
+            "invalid_feedback"
           ]
         },
         "message": { "type": "string", "minLength": 1 },

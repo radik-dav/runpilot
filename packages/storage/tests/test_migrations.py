@@ -28,6 +28,7 @@ ALL_MIGRATIONS = [
     "0003_syncs.sql",
     "0004_activities.sql",
     "0005_sync_in_page_duplicates.sql",
+    "0006_runs.sql",
 ]
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CONSTRAINTS = (
@@ -108,7 +109,10 @@ class MigrationRunnerTests(DatabaseTestCase):
     def test_empty_database_gets_all_tables(self) -> None:
         self.assertEqual(self.database.apply_migrations(), ALL_MIGRATIONS)
         self.assertEqual(self.recorded(), ALL_MIGRATIONS)
-        self.assertEqual(self.tables(), ["activities", "schema_migrations", "sources", "syncs", "users"])
+        self.assertEqual(
+            self.tables(),
+            ["activities", "evidence", "feedback", "run_events", "runs", "schema_migrations", "sources", "syncs", "users"],
+        )
 
     def test_second_application_changes_nothing(self) -> None:
         self.database.apply_migrations()
@@ -120,12 +124,19 @@ class MigrationRunnerTests(DatabaseTestCase):
     def test_dependent_tables_reference_owner_and_source_with_cascade(self) -> None:
         self.database.apply_migrations()
         to_source = "FOREIGN KEY (user_id, source_id) REFERENCES sources(user_id, id) ON DELETE CASCADE"
+        to_run = "FOREIGN KEY (user_id, run_id) REFERENCES runs(user_id, id) ON DELETE CASCADE"
         self.assertEqual(
             self.constraints("f"),
             {
                 ("sources", "sources_user_id_fkey"): "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE",
                 ("syncs", "syncs_user_id_source_id_fkey"): to_source,
                 ("activities", "activities_user_id_source_id_fkey"): to_source,
+                ("runs", "runs_user_id_source_id_fkey"): to_source,
+                ("run_events", "run_events_user_id_run_id_fkey"): to_run,
+                ("evidence", "evidence_user_id_run_id_fkey"): to_run,
+                ("evidence", "evidence_user_id_activity_id_fkey"):
+                    "FOREIGN KEY (user_id, activity_id) REFERENCES activities(user_id, id) ON DELETE CASCADE",
+                ("feedback", "feedback_user_id_run_id_fkey"): to_run,
             },
         )
 
@@ -138,6 +149,7 @@ class MigrationRunnerTests(DatabaseTestCase):
                 ("sources", "sources_user_id_provider_account_ref_key"): "UNIQUE (user_id, provider, account_ref)",
                 ("activities", "activities_user_id_id_key"): "UNIQUE (user_id, id)",
                 ("activities", "activities_source_id_external_id_key"): "UNIQUE (source_id, external_id)",
+                ("runs", "runs_user_id_id_key"): "UNIQUE (user_id, id)",
             },
         )
 
@@ -157,6 +169,14 @@ class MigrationRunnerTests(DatabaseTestCase):
         self.assertEqual(
             indexes["syncs_read_idx"],
             "CREATE INDEX syncs_read_idx ON public.syncs USING btree (source_id, started_at DESC)",
+        )
+        self.assertEqual(
+            indexes["runs_read_idx"],
+            "CREATE INDEX runs_read_idx ON public.runs USING btree (user_id, created_at DESC)",
+        )
+        self.assertEqual(
+            indexes["runs_source_idx"],
+            "CREATE INDEX runs_source_idx ON public.runs USING btree (source_id)",
         )
 
     def test_columns_follow_data_model(self) -> None:
@@ -183,11 +203,31 @@ class MigrationRunnerTests(DatabaseTestCase):
             ("syncs", "covered_from"),
             ("syncs", "covered_until"),
             ("syncs", "error_code"),
+            ("runs", "source_id"),
+            ("runs", "sport"),
+            ("runs", "week_start"),
+            ("runs", "outcome"),
+            ("runs", "question"),
+            ("runs", "snapshot"),
+            ("runs", "result"),
+            ("runs", "model"),
+            ("runs", "template_version"),
+            ("runs", "error_code"),
+            ("runs", "clarification"),
+            ("runs", "started_at"),
+            ("runs", "finished_at"),
+            ("feedback", "reason"),
         }
         self.assertEqual({key for key, (_, is_nullable) in columns.items() if is_nullable == "YES"}, nullable)
         self.assertEqual(columns[("syncs", "diagnostics")], ("jsonb", "NO"))
         self.assertEqual(columns[("sources", "created_at")], ("timestamp with time zone", "NO"))
         self.assertEqual(columns[("activities", "created_at")], ("timestamp with time zone", "NO"))
+        self.assertEqual(columns[("runs", "state")], ("text", "NO"))
+        self.assertEqual(columns[("runs", "metrics")], ("jsonb", "NO"))
+        self.assertEqual(columns[("runs", "week_start")], ("date", "YES"))
+        self.assertEqual(columns[("run_events", "seq")], ("integer", "NO"))
+        self.assertEqual(columns[("run_events", "payload")], ("jsonb", "NO"))
+        self.assertEqual(columns[("feedback", "helpful")], ("boolean", "NO"))
 
     def test_each_file_runs_in_one_transaction(self) -> None:
         keep = "CREATE TABLE kept (id int PRIMARY KEY);"

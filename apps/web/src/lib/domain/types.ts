@@ -178,3 +178,71 @@ export interface ErrorEnvelope {
 		details: Record<string, unknown>;
 	};
 }
+
+// --- M4: запуски объяснений (docs/agents.md, RP-21/RP-23) ---
+
+export type RunState =
+	| 'queued'
+	| 'running'
+	| 'needs_input'
+	| 'completed'
+	| 'partial'
+	| 'failed'
+	| 'cancelled'
+	| 'interrupted';
+export type RunOutcome = 'answer' | 'gaps' | 'clarification' | 'rejected' | 'unavailable';
+export type RunEventKind = 'started' | 'step' | 'warning' | 'result' | 'done';
+export type FeedbackReason = 'wrong_number' | 'missing_activity' | 'unclear_explanation';
+export type AnswerSource = 'model' | 'template';
+
+/** Один кадр SSE запуска: порядковый номер, вид события и JSON-полезная нагрузка. */
+export interface RunEvent {
+	seq: number;
+	kind: RunEventKind;
+	payload: Record<string, unknown>;
+}
+
+/** Оценка ответа: одна на запуск, повторная оценка заменяет прежнюю. */
+export interface RunFeedback {
+	run_id: string;
+	helpful: boolean;
+	reason: FeedbackReason | null;
+	updated_at: string;
+}
+
+/** Ресурс запуска из GET/POST /api/v1/runs*; итог спроецирован в верхний уровень. */
+export interface RunResource {
+	id: string;
+	source: string;
+	sport: string | null;
+	week: string | null;
+	state: RunState;
+	outcome: RunOutcome | null;
+	question: string | null;
+	answer_source: AnswerSource | null;
+	template: string | null;
+	template_version: string | null;
+	model_version: string | null;
+	text: string | null;
+	facts: Record<string, unknown>;
+	evidence: Record<string, string[]>;
+	error: Record<string, unknown> | null;
+	clarification: Record<string, unknown> | null;
+	access: Record<string, unknown>;
+	checks: Record<string, unknown>;
+	metrics: Record<string, unknown>;
+	feedback: RunFeedback | null;
+	created_at: string;
+	started_at: string | null;
+	finished_at: string | null;
+}
+
+export interface RunResponse {
+	schema_version: string;
+	run: RunResource;
+}
+
+export interface FeedbackResponse {
+	schema_version: string;
+	feedback: RunFeedback;
+}
