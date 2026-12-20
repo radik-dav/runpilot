@@ -16,6 +16,10 @@ class McpProtocolError(McpError):
     pass
 
 
+class McpTimeoutError(McpProtocolError):
+    pass
+
+
 class McpToolError(McpError):
     def __init__(self, category: str, message: str) -> None:
         super().__init__(message)
@@ -134,7 +138,7 @@ class GarminMcpStdioClient:
             try:
                 message = self._incoming.get(timeout=self._timeout)
             except queue.Empty as exc:
-                raise McpProtocolError(f"Таймаут ответа Garmin MCP на {method}") from exc
+                raise McpTimeoutError(f"Таймаут ответа Garmin MCP на {method}") from exc
             if message is None:
                 raise McpProtocolError("Garmin MCP завершил stdout до ответа")
             if message.get("id") != request_id:

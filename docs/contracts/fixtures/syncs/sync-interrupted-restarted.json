@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "id": "sync-interrupted-restarted",
+    "title": "Импорт прерван: процесс приложения перезапущен",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Одна страница записана, затем процесс перезапущен. При старте импорт отмечен interrupted; finished_at — момент отметки, а не фактической остановки."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000007"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "source": "garmin",
+    "started_at": "2026-12-20T08:30:00Z",
+    "finished_at": "2026-12-20T08:41:00Z",
+    "oldest_activity_at": "2026-01-05T06:00:00Z",
+    "pages": [
+      {
+        "size": 20
+      },
+      {
+        "interrupted": "process_restarted"
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "source": "garmin",
+        "state": "interrupted",
+        "started_at": "2026-12-20T08:30:00Z",
+        "finished_at": "2026-12-20T08:41:00Z",
+        "offset": 20,
+        "received": 20,
+        "saved": 20,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": {
+          "from": "2026-01-05T06:00:00Z",
+          "until": "2026-12-20T08:30:00Z"
+        },
+        "error_code": "process_restarted",
+        "diagnostics": []
+      }
+    }
+  },
+  "notes": "После прерывания пользователь запускает чтение заново: создаётся новый импорт, уже записанные страницы сохраняются."
+}

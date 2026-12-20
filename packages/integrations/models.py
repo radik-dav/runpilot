@@ -1,11 +1,21 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 Sport = Literal["run", "bike", "other"]
 DiagnosticSeverity = Literal["info", "warning", "error"]
 Coverage = Literal["complete", "partial"]
+SourceErrorCategory = Literal[
+    "auth_error",
+    "rate_limited",
+    "invalid_limit",
+    "tool_error",
+    "timeout",
+    "protocol_error",
+    "source_error",
+]
+SOURCE_ERROR_CATEGORIES: frozenset[str] = frozenset(get_args(SourceErrorCategory))
 
 DEFAULT_START = 0
 DEFAULT_LIMIT = 20
@@ -42,6 +52,7 @@ class Diagnostic:
     limit: int | None = None
     external_id: str | None = None
     field: str | None = None
+    category: SourceErrorCategory | None = None
 
     def to_dict(self) -> dict[str, Any]:
         result: dict[str, Any] = {
@@ -49,7 +60,7 @@ class Diagnostic:
             "severity": self.severity,
             "message": self.message,
         }
-        for key in ("page", "start", "limit", "external_id", "field"):
+        for key in ("page", "start", "limit", "external_id", "field", "category"):
             value = getattr(self, key)
             if value is not None:
                 result[key] = value
@@ -79,6 +90,35 @@ class PageCall:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class PageBatch:
+    page: int
+    start: int
+    limit: int
+    received: int
+    activities: tuple[NormalizedActivity, ...]
+    duplicates_skipped: int
+    records_skipped: int
+    diagnostics: tuple[Diagnostic, ...]
+    records_received: int
+    next_offset: int
+    overlap_skipped: int = 0
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "page": self.page,
+            "start": self.start,
+            "limit": self.limit,
+            "received": self.received,
+            "activities_count": len(self.activities),
+            "duplicates_skipped": self.duplicates_skipped,
+            "records_skipped": self.records_skipped,
+            "diagnostics": [diagnostic.to_dict() for diagnostic in self.diagnostics],
+            "records_received": self.records_received,
+            "next_offset": self.next_offset,
+        }
+
+
 @dataclass(slots=True)
 class TraversalResult:
     activities: list[NormalizedActivity] = field(default_factory=list)
@@ -88,6 +128,7 @@ class TraversalResult:
     records_received: int = 0
     duplicates_skipped: int = 0
     next_offset: int = DEFAULT_START
+    coverage_confirmed: bool = True
 
     @property
     def coverage(self) -> Coverage:
@@ -97,6 +138,7 @@ class TraversalResult:
         return {
             "coverage": self.coverage,
             "partial": self.partial,
+            "coverage_confirmed": self.coverage_confirmed,
             "pages_fetched": len(self.calls),
             "records_received": self.records_received,
             "activities_count": len(self.activities),

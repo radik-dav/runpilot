@@ -43,8 +43,60 @@ def source_not_found(source: str) -> ApiError:
     return ApiError(404, "source_not_found", SOURCE_NOT_FOUND, {"source": source})
 
 
-def source_unavailable(source: str) -> ApiError:
-    return ApiError(503, "source_unavailable", SOURCE_UNAVAILABLE, {"source": source, "retryable": True, "last_success_at": None})
+def source_unavailable(source: str, last_success_at: str | None = None) -> ApiError:
+    return ApiError(
+        503,
+        "source_unavailable",
+        SOURCE_UNAVAILABLE,
+        {"source": source, "retryable": True, "last_success_at": last_success_at},
+    )
+
+
+def sync_not_found(sync_id: str) -> ApiError:
+    return ApiError(404, "sync_not_found", "Импорт не найден или недоступен в текущем профиле", {"sync_id": sync_id})
+
+
+def source_disconnected(source: str) -> ApiError:
+    return ApiError(
+        409,
+        "source_disconnected",
+        "Источник отключён: чтение не запускается. "
+        "Для повторного подключения удалите источник и запустите чтение заново",
+        {"source": source},
+    )
+
+
+def confirmation_required(source: str, value: object = None, *, missing: bool = False) -> ApiError:
+    details: dict[str, object] = {"field": "source"}
+    if missing:
+        details["reason"] = "missing"
+    else:
+        details["value"] = value
+        details["reason"] = "mismatch"
+    return ApiError(
+        422,
+        "confirmation_required",
+        "Для удаления источника повторите его идентификатор в поле source тела запроса",
+        details,
+    )
+
+
+def connector_unavailable(source: str, last_success_at: str | None) -> ApiError:
+    return ApiError(
+        503,
+        "source_unavailable",
+        "Команда коннектора не задана: чтение не запущено",
+        {
+            "source": source,
+            "reason": "connector_not_configured",
+            "retryable": False,
+            "last_success_at": last_success_at,
+        },
+    )
+
+
+def storage_unavailable() -> ApiError:
+    return ApiError(503, "storage_unavailable", "Хранилище истории недоступно", {"retryable": True})
 
 
 def activity_not_found(activity_id: str) -> ApiError:

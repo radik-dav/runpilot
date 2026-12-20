@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "id": "sync-partial-skipped-records",
+    "title": "Импорт неполный: на второй странице дубль и запись без времени старта",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Страница 2 содержит 20 записей: одна повторяет внешний идентификатор в пределах страницы, у одной нет времени старта в UTC. Обе пропущены, остальные 43 сохранены, последняя страница пуста."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000003"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "source": "garmin",
+    "started_at": "2026-12-19T14:00:00Z",
+    "finished_at": "2026-12-19T14:00:09Z",
+    "pages": [
+      {
+        "size": 20
+      },
+      {
+        "size": 20,
+        "duplicate": 1,
+        "invalid": 1
+      },
+      {
+        "size": 5
+      },
+      {
+        "size": 0
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "source": "garmin",
+        "state": "partial",
+        "started_at": "2026-12-19T14:00:00Z",
+        "finished_at": "2026-12-19T14:00:09Z",
+        "offset": 45,
+        "received": 45,
+        "saved": 43,
+        "skipped_duplicate": 1,
+        "skipped_invalid": 1,
+        "coverage": null,
+        "error_code": null,
+        "diagnostics": [
+          {
+            "code": "duplicate_record",
+            "page": 2,
+            "count": 1
+          },
+          {
+            "code": "invalid_record",
+            "page": 2,
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "notes": "Получено 45 = сохранено 43 + пропущено дублей 1 + пропущено из-за времени или идентификатора 1. Пропуск из-за времени отменяет подтверждение покрытия: coverage равно null. Диагностики не содержат текста провайдера."
+}

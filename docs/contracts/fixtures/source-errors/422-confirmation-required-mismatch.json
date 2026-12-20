@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "id": "source-error-422-confirmation-required-mismatch",
+    "title": "422: подтверждение не совпадает с источником",
+    "synthetic": true,
+    "prd": [
+      "P6"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/sources/garmin",
+    "query": {},
+    "body": {
+      "source": "garmin-backup"
+    }
+  },
+  "expected": {
+    "status": 422,
+    "body": {
+      "error": {
+        "code": "confirmation_required",
+        "message": "Для удаления источника повторите его идентификатор в поле source тела запроса",
+        "details": {
+          "field": "source",
+          "value": "garmin-backup",
+          "reason": "mismatch"
+        }
+      }
+    }
+  },
+  "notes": "Значение в теле отличается от идентификатора в пути. Данные не удаляются."
+}

@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "id": "sync-start-repeat",
+    "title": "Повторный запуск во время чтения: 202 с тем же идентификатором",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Второй POST /sync через несколько секунд после первого. Второй импорт не создаётся: тот же идентификатор, состояние running и прогресс первой записанной страницы."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/sources/garmin/sync"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "source": "garmin",
+    "started_at": "2026-12-20T09:00:00Z",
+    "finished_at": null,
+    "pages": [
+      {
+        "size": 20
+      }
+    ]
+  },
+  "expected": {
+    "status": 202,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "source": "garmin",
+        "state": "running",
+        "started_at": "2026-12-20T09:00:00Z",
+        "finished_at": null,
+        "offset": 20,
+        "received": 20,
+        "saved": 20,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": null,
+        "error_code": null,
+        "diagnostics": []
+      }
+    }
+  },
+  "notes": "Клиент работает с одним идентификатором и не удваивает число запущенных чтений. В теле — текущий прогресс, поэтому счётчики могут отличаться от первого ответа."
+}

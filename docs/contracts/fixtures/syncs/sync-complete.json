@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "id": "sync-complete",
+    "title": "Импорт завершён: 45 записей на трёх страницах и пустая четвёртая",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Страницы шли подряд, ни одна запись не пропущена, последняя страница пуста. Покрытие подтверждено от самого старого занятия до момента запуска."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000001"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "source": "garmin",
+    "started_at": "2026-12-19T10:00:00Z",
+    "finished_at": "2026-12-19T10:00:07Z",
+    "oldest_activity_at": "2026-01-05T06:00:00Z",
+    "pages": [
+      {
+        "size": 20
+      },
+      {
+        "size": 20
+      },
+      {
+        "size": 5
+      },
+      {
+        "size": 0
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "source": "garmin",
+        "state": "complete",
+        "started_at": "2026-12-19T10:00:00Z",
+        "finished_at": "2026-12-19T10:00:07Z",
+        "offset": 45,
+        "received": 45,
+        "saved": 45,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": {
+          "from": "2026-01-05T06:00:00Z",
+          "until": "2026-12-19T10:00:00Z"
+        },
+        "error_code": null,
+        "diagnostics": []
+      }
+    }
+  },
+  "notes": "Эталон успешного импорта. Время последнего успешного обновления источника становится равным finished_at."
+}

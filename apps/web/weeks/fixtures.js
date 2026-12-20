@@ -81,5 +81,9 @@ async function loadCatalog() {
   const [success, errors] = await Promise.all(
     [manifest.success_fixtures, manifest.error_fixtures].map(paths => Promise.all(paths.map(readJson))),
   );
-  return { success: success.filter(fixture => fixture.meta.consumers.includes(CLIENT)), errors };
+  return {
+    success: success.filter(fixture => fixture.meta.consumers.includes(CLIENT)),
+    // Ошибки управления источником (M2, потребители RP-11/RP-12) относятся к интерфейсу M3.
+    errors: errors.filter(fixture => fixture.meta.consumers.includes(CLIENT)),
+  };
 }

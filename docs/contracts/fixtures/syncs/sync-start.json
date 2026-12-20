@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "id": "sync-start",
+    "title": "Запуск чтения: 202 и импорт в состоянии running",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Первый запуск чтения. Импорт идёт в фоне, ответ возвращается сразу: счётчики нулевые, подтверждённого покрытия и кода ошибки ещё нет."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/sources/garmin/sync"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "source": "garmin",
+    "started_at": "2026-12-20T09:00:00Z",
+    "finished_at": null,
+    "pages": []
+  },
+  "expected": {
+    "status": 202,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "source": "garmin",
+        "state": "running",
+        "started_at": "2026-12-20T09:00:00Z",
+        "finished_at": null,
+        "offset": 0,
+        "received": 0,
+        "saved": 0,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": null,
+        "error_code": null,
+        "diagnostics": []
+      }
+    }
+  },
+  "notes": "Идентификатор импорта клиент получает сразу и опрашивает GET /api/v1/syncs/{id}. Если источник ещё не был записан, при этом запуске создаётся его запись в состоянии active."
+}

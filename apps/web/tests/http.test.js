@@ -69,7 +69,7 @@ test('load запрашивает /api/v1/weeks с параметрами и о�
 });
 
 test('ответ с ошибкой и конвертом контракта даёт SourceError со статусом и конвертом', async t => {
-  const failures = errorFixtures().filter(fixture => fixture.request.path === '/api/v1/weeks');
+  const failures = errorFixtures().filter(fixture => fixture.request.path === '/api/v1/weeks' && fixture.meta.consumers.includes('RP-04'));
   assert.equal(failures.length, 4);
   // Ответ заглушки меняется между случаями: глобал ставится один раз, чтобы не накапливать восстановления.
   let current = failures[0].expected;
