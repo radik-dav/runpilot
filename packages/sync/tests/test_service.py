@@ -94,6 +94,11 @@ class SyncServiceTests(SyncServiceTestCase):
         service = self.make_service("main")
         first = service.start()
         self.wait_done(service, first.id)
+        first_done = self.repo.get_sync(first.id)
+        assert first_done is not None
+        # Запись 900000000005 без startTimeGmt сохраняется по зоне профиля Europe/Moscow.
+        self.assertEqual(first_done.state, "partial")
+        self.assertEqual(first_done.diagnostics, [{"code": "local_time_assumed", "page": 1, "count": 1}])
         before_rows = self.repo.activities_in_window(
             first.source_id, starts_at=BASE_MOMENT, ends_at=BASE_MOMENT.replace(year=2027)
         )
@@ -103,7 +108,7 @@ class SyncServiceTests(SyncServiceTestCase):
         self.assertNotEqual(second.id, first.id)
         self.wait_done(service, second.id)
 
-        self.assertEqual(count(self.database, "activities"), 7)
+        self.assertEqual(count(self.database, "activities"), 8)
         after_rows = self.repo.activities_in_window(
             first.source_id, starts_at=BASE_MOMENT, ends_at=BASE_MOMENT.replace(year=2027)
         )
@@ -130,6 +135,61 @@ class SyncServiceTests(SyncServiceTestCase):
         )
         self.assertEqual(after.id, before.id)
         self.assertEqual(after.distance_m, Decimal("12345.67"))
+
+    def test_reimport_with_gmt_refines_started_at_and_keeps_local_id(self) -> None:
+        class LocalThenGmtClient:
+            with_gmt = False
+
+            def __init__(self, *args: object, **kwargs: object) -> None:
+                pass
+
+            def __enter__(self) -> "LocalThenGmtClient":
+                return self
+
+            def __exit__(self, *exc: object) -> None:
+                return None
+
+            def get_activities(self, start: int, limit: int) -> list[dict[str, Any]]:
+                if start:
+                    return []
+                record: dict[str, Any] = {
+                    "activityId": 930000000001,
+                    "activityType": {"typeKey": "running"},
+                    "distance": 5000.0,
+                    "duration": 1500.0,
+                }
+                if LocalThenGmtClient.with_gmt:
+                    record["startTimeGmt"] = "2026-12-17T07:00:00Z"
+                else:
+                    record["startTimeLocal"] = "2026-12-17T09:00:00"
+                return [record]
+
+        service = SyncService(self.repo, command=["local-time"], client_factory=LocalThenGmtClient)
+        self.services.append(service)
+
+        first = service.start()
+        self.wait_done(service, first.id)
+        first_done = self.repo.get_sync(first.id)
+        assert first_done is not None
+        self.assertEqual(first_done.state, "partial")
+        self.assertEqual(first_done.diagnostics, [{"code": "local_time_assumed", "page": 1, "count": 1}])
+        [before] = self.repo.activities_in_window(
+            first.source_id, starts_at=BASE_MOMENT, ends_at=BASE_MOMENT.replace(year=2027)
+        )
+        self.assertEqual(before.started_at, datetime(2026, 12, 17, 6, 0, tzinfo=timezone.utc))
+
+        LocalThenGmtClient.with_gmt = True
+        second = service.start()
+        self.wait_done(service, second.id)
+        second_done = self.repo.get_sync(second.id)
+        assert second_done is not None
+        self.assertEqual(second_done.state, "complete")
+        self.assertEqual(second_done.diagnostics, [])
+        [after] = self.repo.activities_in_window(
+            second.source_id, starts_at=BASE_MOMENT, ends_at=BASE_MOMENT.replace(year=2027)
+        )
+        self.assertEqual(after.id, before.id)
+        self.assertEqual(after.started_at, datetime(2026, 12, 17, 7, 0, tzinfo=timezone.utc))
 
     def test_partial_page_limit_confirms_coverage(self) -> None:
         class LongHistoryClient:

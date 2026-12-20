@@ -95,7 +95,7 @@
 |---|---|---|---|
 | `activityId` / `activity_id` | `u64` | `external_id` (`text`) | Строковое представление неотрицательного целого (`900000000001` → `"900000000001"`). Некорректный ID → пропуск записи, `INVALID_ACTIVITY_ID`, `partial=True` |
 | `startTimeGmt` / `start_time_gmt` | `Option<String>` | `started_at` (`timestamptz`) | Приводится к UTC: naive-строка GMT (`"2026-12-14T04:30:00.0"` или с пробелом) считается UTC, `Z` и явное смещение (`-05:00`) конвертируются в UTC |
-| `startTimeLocal` / `start_time_local` | `Option<String>` | — (не сохраняется) | Если `startTimeGmt` отсутствует, местное время **не** используется для угадывания зоны: запись пропускается с `MISSING_UTC_TIME` и `partial=True` |
+| `startTimeLocal` / `start_time_local` | `Option<String>` | резерв для `started_at` | Если `startTimeGmt` отсутствует и вызывающая сторона передала `fallback_timezone` (в импорте — зона профиля `RUNPILOT_TIMEZONE`), местное время интерпретируется в этой зоне и переводится в UTC с диагностикой `LOCAL_TIME_ASSUMED` и `partial=True`; без `fallback_timezone` запись пропускается с `MISSING_UTC_TIME` |
 | `activityType.typeKey` / `activity_type.type_key` | `Option<String>` | `sport` (`text`) | Известные беговые ключи (`running`, `trail_running`, `treadmill_running`, …) → `run`; велосипедные (`cycling`, `road_biking`, `mountain_biking`, `indoor_cycling`, …) → `bike`; отсутствующий или неизвестный тип → `other` |
 | `distance` | `Option<f64>` | `distance_m` (`numeric(12,2)`) | Метры, `Decimal` с точностью `0.01`. `null` → `NULL`; отрицательное/нечисловое → `NULL` + `INVALID_METRIC` + `partial=True` |
 | `duration` | `Option<f64>` | `duration_s` (`numeric(12,2)`) | Секунды, **строго из `duration`**. `movingDuration` и `elapsedDuration` игнорируются |
@@ -132,19 +132,19 @@ with GarminMcpStdioClient(["/bin/sh", "/ABSOLUTE/PATH/garmy-ai-tool/scripts/run-
 uv run python -m packages.integrations verify --scenario main
 
 # Все сценарии: main, empty, repeat, overlap, failure, limit, validation,
-# multipage, duplicate, auth_error, invalid_limit, tool_error, timeout, protocol_error
+# multipage, duplicate, local_time, auth_error, invalid_limit, tool_error, timeout, protocol_error
 uv run python -m packages.integrations verify --scenario all
 
 # Модульные и контрактные тесты
 uv run python -m unittest discover -s packages/integrations/tests -v
 ```
 
-Синтетический сервер `packages/integrations/synthetic.py` поднимается отдельным процессом и говорит по MCP stdio (JSON-RPC 2.0 с `\n`-разделителями), отдавая только `get_activities` из `fixtures/activities_page.json` (8 обезличенных записей с основными и граничными полями) и синтетических генераторов для повторов, сбоев и лимитов. Сценарии RP-09 дополнительно проходят с обработчиком страниц: `verify` сверяет журнал вызовов (запрос источника → обработчик → следующий запрос) и счётчики каждого пакета с итогом обхода.
+Синтетический сервер `packages/integrations/synthetic.py` поднимается отдельным процессом и говорит по MCP stdio (JSON-RPC 2.0 с `\n`-разделителями), отдавая только `get_activities` из `fixtures/activities_page.json` (8 обезличенных записей с основными и граничными полями) и синтетических генераторов для повторов, сбоев и лимитов. Сценарий `local_time` отдаёт те же 8 записей без `startTimeGmt`, а `verify` передаёт зону профиля `Europe/Moscow` и проверяет резервное преобразование. Сценарии RP-09 дополнительно проходят с обработчиком страниц: `verify` сверяет журнал вызовов (запрос источника → обработчик → следующий запрос) и счётчики каждого пакета с итогом обхода.
 
 ### Наблюдаемый результат проверки (2026-12-20)
 
-- `uv run python -m unittest discover -s packages/integrations/tests -v` → **58 тестов, OK** (~12 с): 28 прежних без изменений и 30 новых — порядок вызовов обработчика, исключение обработчика, равенство итога с обработчиком и без него для всех сценариев, поля пакета страницы, дубли внутри страницы, признак покрытия для всех сценариев, категории сбоев и отсутствие исходного текста в диагностике.
-- `uv run python -m packages.integrations verify --scenario all` → код возврата `0`, все 14 сценариев `"ok": true`.
+- `uv run python -m unittest discover -s packages/integrations/tests -v` → **61 тест, OK** (~12 с): порядок вызовов обработчика, исключение обработчика, равенство итога с обработчиком и без него для всех сценариев, поля пакета страницы, дубли внутри страницы, признак покрытия для всех сценариев, категории сбоев, резерв времени по зоне профиля и отсутствие исходного текста в диагностике.
+- `uv run python -m packages.integrations verify --scenario all` → код возврата `0`, все 15 сценариев `"ok": true`.
 - Результаты прежних семи сценариев не изменились (добавлен только признак `coverage_confirmed`):
   - `main`: вызовы `[(0, 20), (8, 20)]`; получено 8 записей, нормализовано **7**, 1 запись (`900000000005`, только местное время) пропущена с `MISSING_UTC_TIME` → `partial=True`, `coverage_confirmed=False`. Пример нормализованной записи: `{"external_id": "900000000001", "started_at": "2026-12-14T04:30:00Z", "sport": "run", "distance_m": 10050.25, "duration_s": 3010.5}` (при `movingDuration=2985.25`, `elapsedDuration=3065.0`).
   - `empty`: один вызов `[(0, 20)]`, 0 записей, `partial=False`, `coverage_confirmed=True`.
@@ -156,6 +156,7 @@ uv run python -m unittest discover -s packages/integrations/tests -v
 - Новые сценарии RP-09 (порядок `fetch` → `page` взят из журнала вызовов `verify`):
   - `multipage`: 45 записей прочитаны страницами по 20, 20, 5, пустая четвёртая страница завершила обход — вызовы `[(0, 20), (20, 20), (40, 20), (45, 20)]`; обработчик получил три пакета с `received` 20, 20, 5 и накопленным `records_received` 20, 40, 45; `partial=False`, `coverage_confirmed=True`.
   - `duplicate`: первая страница содержит 20 записей с одним `activityId` дважды; обработчик и итог получили 59 записей из 60 полученных, `duplicates_skipped=1`, `partial=False`, `coverage_confirmed=True`.
+  - `local_time`: все 8 записей синтетической страницы приходят без `startTimeGmt`; при переданной зоне профиля `Europe/Moscow` они сохраняются с `LOCAL_TIME_ASSUMED`, `partial=True`, `coverage_confirmed=True` (первая запись `2026-12-14T07:30:00` → `2026-12-14T04:30:00+00:00`).
   - `auth_error`: две чистые страницы (40 записей), затем ошибка авторизации — `SOURCE_ERROR` с категорией `auth_error`, `partial=True`, `coverage_confirmed=True`; обработчик получил обе страницы до сбоя.
   - `invalid_limit`, `tool_error`, `timeout`, `protocol_error`: чистая страница (20 записей), затем источник отклоняет `limit`, возвращает нераспознанную ошибку инструмента, молчит до таймаута клиента (0,5 с) или отвечает без списка `activities`; диагностике присвоена одноимённая категория, `partial=True`, `coverage_confirmed=True`.
 
@@ -166,7 +167,7 @@ uv run python -m unittest discover -s packages/integrations/tests -v
 ## 4. Открытые вопросы перед реальным импортом (M2)
 
 1. **Числовые `typeId`/`parentTypeId`:** в `garmy-ai-tool` нет таблицы числовых идентификаторов типов. Сейчас спорт определяется по `typeKey`; если у части реальных активностей Garmin `typeKey` пуст, нужен обезличенный пример таких записей для подтверждения числового отображения (до этого они безопасно попадают в `other`).
-2. **Полнота `startTimeGmt` на реальной истории:** подтверждено по коду, что поле опционально. Перед включением реального импорта нужно проверить на одной обезличенной странице, нет ли исторических записей с пустым `startTimeGmt` или нестандартным форматом даты.
+2. **Полнота `startTimeGmt` на реальной истории** — решено в `garmin-local-time-fallback`. Проверка на реальной странице `garmy-ai-tool` 0.2.0 показала, что поле пусто у всех 20 последних записей. Импорт передаёт зону профиля (`RUNPILOT_TIMEZONE`), сохраняет занятия с диагностикой `local_time_assumed` и помечает импорт `partial`; при появлении точного `startTimeGmt` повторный импорт уточнит время по UTC.
 3. **Порядок выдачи и пересечение страниц:** при изменении списка во время обхода частичное пересечение страниц уже помечается `partial=True` (`OVERLAPPING_PAGE`), поскольку смещение `start += len(page)` может пропустить записи. В M2 вместе с транзакционным сохранением и `UNIQUE(source_id, external_id)` нужно предусмотреть повторный полный обход с `start=0` после стабилизации выдачи (или фиксацию верхней границы истории) и проверить порядок на истории >20 страниц.
 4. **Дубли `activityId` внутри одной страницы** — решено в RP-09. Раньше обход пропускал повторы только относительно уже обработанных страниц, и две записи с одним `activityId` в одном ответе попадали в итог обеими. Теперь повтор внутри страницы передаётся обработчику и попадает в итог один раз, а повтор учитывается в `duplicates_skipped`; сам по себе он обход не помечает `partial`. Открытым остаётся то, как показать такой повтор пользователю: отдельной диагностики нет, его видно только по счётчику.
 5. **Категория сбоя источника** — решено в RP-09. Диагностика `SOURCE_ERROR` по-прежнему не содержит текста ошибки провайдера, но получила обезличенное поле `category` (`auth_error`, `rate_limited`, `invalid_limit`, `tool_error`, `timeout`, `protocol_error`, `source_error`); его можно использовать для `syncs.error_code` и понятного пользователю сбоя (P2).

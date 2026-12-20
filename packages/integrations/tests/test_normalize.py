@@ -64,6 +64,35 @@ class NormalizeActivityTests(unittest.TestCase):
         self.assertEqual(outcome.diagnostics[0].external_id, "900000000005")
         self.assertNotIn("2026-12-17T09:00", outcome.diagnostics[0].message)
 
+    def test_local_time_uses_profile_timezone_when_gmt_missing(self) -> None:
+        outcome = normalize_activity(self.page[4], fallback_timezone="Europe/Moscow")
+        self.assertTrue(outcome.partial)
+        activity = outcome.activity
+        assert activity is not None
+        self.assertEqual(activity.external_id, "900000000005")
+        self.assertEqual(activity.started_at.isoformat(), "2026-12-17T06:00:00+00:00")
+        self.assertEqual([d.code for d in outcome.diagnostics], ["LOCAL_TIME_ASSUMED"])
+        self.assertEqual(outcome.diagnostics[0].severity, "warning")
+        self.assertNotIn("2026-12-17T09:00", outcome.diagnostics[0].message)
+
+    def test_local_time_fallback_accepts_garmin_space_format_and_utc_offset(self) -> None:
+        for local_text in ("2026-12-17 09:00:00", "2026-12-17T09:00:00.0"):
+            with self.subTest(local_text=local_text):
+                outcome = normalize_activity(
+                    {"activityId": 9, "startTimeLocal": local_text, "activityType": {"typeKey": "running"}},
+                    fallback_timezone="Europe/Moscow",
+                )
+                assert outcome.activity is not None
+                self.assertEqual(outcome.activity.started_at.isoformat(), "2026-12-17T06:00:00+00:00")
+        explicit = normalize_activity(
+            {"activityId": 10, "startTimeLocal": "2026-12-17T09:00:00+05:00"},
+            fallback_timezone="Europe/Moscow",
+        )
+        assert explicit.activity is not None
+        self.assertEqual(explicit.activity.started_at.isoformat(), "2026-12-17T04:00:00+00:00")
+        self.assertFalse(explicit.partial)
+        self.assertEqual(explicit.diagnostics, ())
+
     def test_invalid_gmt_is_skipped_with_partial(self) -> None:
         for bad in ("not-a-time", "2026-12-14", "2026-13-40T10:00:00.0", 12345):
             with self.subTest(bad=bad):

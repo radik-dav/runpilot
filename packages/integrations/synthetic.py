@@ -21,6 +21,7 @@ STREAM_SCENARIOS = (
     "tool_error",
     "timeout",
     "protocol_error",
+    "local_time",
 )
 SCENARIOS = ("main", "empty", "repeat", "overlap", "failure", "limit", "validation", *STREAM_SCENARIOS)
 MULTIPAGE_RECORDS = 45
@@ -124,6 +125,11 @@ class SyntheticGarminBackend:
             page = copy.deepcopy(self.history[start:start + limit])
             if start == 0:
                 page[19] = copy.deepcopy(page[5])
+            return page
+        if self.scenario == "local_time":
+            page = copy.deepcopy(self.fixture_records[start:start + limit])
+            for record in page:
+                record["startTimeGmt"] = None
             return page
         return []
 
@@ -261,13 +267,20 @@ def run_scenario(
     timeout: float = 10.0,
     on_page: PageHandler | None = None,
     call_log: list[str] | None = None,
+    fallback_timezone: str | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     env = {key: value for key, value in os.environ.items() if not key.startswith("GARMIN_")}
     command = [sys.executable, "-m", "packages.integrations.synthetic", "serve", "--scenario", scenario]
     with GarminMcpStdioClient(command, timeout=timeout, env=env) as client:
         tools = client.list_tools()
         source: Any = client if call_log is None else LoggedSource(client, call_log)
-        result = traverse_activities(source, limit=limit, max_pages=max_pages, on_page=on_page)
+        result = traverse_activities(
+            source,
+            limit=limit,
+            max_pages=max_pages,
+            on_page=on_page,
+            fallback_timezone=fallback_timezone,
+        )
         meta = {
             "server_info": client.server_info,
             "protocol_version": client.protocol_version,
@@ -382,6 +395,7 @@ def verify_scenario(scenario: str) -> dict[str, Any]:
         timeout=CLIENT_TIMEOUTS.get(scenario, 10.0),
         on_page=on_page if streaming else None,
         call_log=call_log if streaming else None,
+        fallback_timezone="Europe/Moscow" if scenario == "local_time" else None,
     )
     errors = check_invariants(result)
     if streaming:
@@ -478,6 +492,21 @@ def verify_scenario(scenario: str) -> dict[str, Any]:
         checks.append(
             "Повтор activityId внутри первой страницы передан один раз: получено 60, уникальных 59, "
             "дублей пропущено 1, partial=False, coverage_confirmed=True"
+        )
+    elif scenario == "local_time":
+        local_diagnostics = [d for d in result.diagnostics if d.code == "LOCAL_TIME_ASSUMED"]
+        ok = (
+            offsets == [(0, 20), (8, 20)]
+            and len(result.activities) == 8
+            and result.partial
+            and result.coverage_confirmed
+            and len(local_diagnostics) == 8
+            and result.activities[0].started_at.isoformat() == "2026-12-14T04:30:00+00:00"
+            and not errors
+        )
+        checks.append(
+            "8 записей без startTimeGmt сохранены по зоне профиля Europe/Moscow: "
+            "LOCAL_TIME_ASSUMED -> partial=True, coverage_confirmed=True"
         )
     elif scenario in FAULT_OFFSETS:
         clean_records = FAULT_OFFSETS[scenario]

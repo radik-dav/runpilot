@@ -177,6 +177,7 @@ class SyncService:
                 limit=PAGE_SIZE,
                 max_pages=MAX_PAGES,
                 on_page=lambda batch: self._store_page(sync_id, active, batch),
+                fallback_timezone=self._repo.ensure_local_user().timezone,
             )
 
         current = self._repo.get_sync(sync_id)

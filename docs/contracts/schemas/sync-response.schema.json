@@ -57,6 +57,7 @@
             "page_overlap",
             "duplicate_record",
             "invalid_record",
+            "local_time_assumed",
             "invalid_metric"
           ]
         },

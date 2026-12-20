@@ -33,6 +33,7 @@ class CoverageConfirmationTests(unittest.TestCase):
             "validation": (True, False),
             "multipage": (False, True),
             "duplicate": (False, True),
+            "local_time": (True, False),
             "auth_error": (True, True),
             "invalid_limit": (True, True),
             "tool_error": (True, True),
@@ -45,6 +46,18 @@ class CoverageConfirmationTests(unittest.TestCase):
                 result = traverse_activities(SyntheticGarminBackend(scenario))
                 self.assertEqual((result.partial, result.coverage_confirmed), (partial, confirmed))
                 self.assertEqual(result.to_dict()["coverage_confirmed"], confirmed)
+
+    def test_local_time_fallback_confirms_coverage(self) -> None:
+        result = traverse_activities(
+            SyntheticGarminBackend("local_time"), fallback_timezone="Europe/Moscow"
+        )
+        self.assertEqual(len(result.activities), 8)
+        self.assertTrue(result.partial)
+        self.assertTrue(result.coverage_confirmed)
+        self.assertEqual(
+            [diagnostic.code for diagnostic in result.diagnostics],
+            ["LOCAL_TIME_ASSUMED"] * 8,
+        )
 
     def test_page_limit_keeps_coverage_confirmed(self) -> None:
         result = traverse_activities(SyntheticGarminBackend("limit"), max_pages=2)
