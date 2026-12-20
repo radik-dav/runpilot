@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "id": "sources-active",
+    "title": "Список с активным источником после успешного импорта",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "В профиле один источник — Garmin после успешного импорта. Элемент списка совпадает с ресурсом GET /api/v1/sources/garmin."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/sources"
+  },
+  "input": {
+    "sources": [
+      "source-active"
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sources": [
+        {
+          "id": "garmin",
+          "state": "active",
+          "last_success_at": "2026-12-19T10:00:07Z",
+          "coverage": [
+            {
+              "from": "2026-01-05T06:00:00Z",
+              "until": "2026-12-19T10:00:00Z"
+            }
+          ],
+          "last_sync": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "source": "garmin",
+            "state": "complete",
+            "started_at": "2026-12-19T10:00:00Z",
+            "finished_at": "2026-12-19T10:00:07Z",
+            "offset": 45,
+            "received": 45,
+            "saved": 45,
+            "skipped_duplicate": 0,
+            "skipped_invalid": 0,
+            "coverage": {
+              "from": "2026-01-05T06:00:00Z",
+              "until": "2026-12-19T10:00:00Z"
+            },
+            "error_code": null,
+            "diagnostics": []
+          }
+        }
+      ]
+    }
+  },
+  "notes": "Источники упорядочены по ключу. Демонстрационный источник в список не входит."
+}

@@ -47,7 +47,7 @@ test('load отдаёт expected.body фикстуры известного за
 
 test('фикстуры 422, 404 и 503 дают SourceError со статусом и конвертом фикстуры', async t => {
   const { adapter } = await withFileFetch(t);
-  const failures = errorFixtures().filter(fixture => fixture.request.path === '/api/v1/weeks');
+  const failures = errorFixtures().filter(fixture => fixture.request.path === '/api/v1/weeks' && fixture.meta.consumers.includes('RP-04'));
   assert.equal(failures.length, 4);
   for (const { request, expected } of failures) {
     await assert.rejects(adapter.load(request.query), error => {
@@ -106,7 +106,8 @@ test('каталог читается с диска один раз', async t =>
   await adapter.listWeeks('run');
   await adapter.load({ source: 'demo', sport: 'run', week: '2026-12-07' });
   await adapter.loadActivity('/api/v1/activities/demo:current:2');
-  assert.equal(calls.length, 15); // манифест, 9 фикстур недель и 5 ошибок
+  const manifest = JSON.parse(readFileSync(new URL('../../../docs/contracts/fixtures/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(calls.length, 1 + manifest.success_fixtures.length + manifest.error_fixtures.length);
   assert.ok(calls.every(url => url.endsWith('.json')));
 });
 

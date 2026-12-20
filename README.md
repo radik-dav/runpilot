@@ -15,9 +15,26 @@
     UV_PROJECT_ENVIRONMENT=/tmp/runpilot-env uv sync --frozen
     UV_PROJECT_ENVIRONMENT=/tmp/runpilot-env uv run uvicorn apps.api.main:app --port 8765
 
+### Режим с хранилищем и импортом (M2)
+
+Демо работает и без базы. Чтобы включить хранение истории и управление источником `garmin`, поднимите PostgreSQL и примените миграции:
+
+    docker compose up -d
+    export RUNPILOT_DB_URL="postgresql://runpilot:runpilot@127.0.0.1:5433/runpilot"
+    uv run python -m packages.storage.migrate
+
+По умолчанию команда реального коннектора Garmin не задана: запуск чтения отвечает `503 source_unavailable` (`connector_not_configured`). Для проверки без учётных данных укажите синтетический MCP-сервер:
+
+    export RUNPILOT_GARMIN_MCP_COMMAND="uv run python -m packages.integrations.synthetic serve --scenario multipage"
+    uv run uvicorn apps.api.main:app --port 8765
+
+После этого `POST /api/v1/sources/garmin/sync` запускает чтение, а `GET /api/v1/weeks?source=garmin&sport=run&week=2026-12-07` отвечает по сохранённому снимку. Подробнее — в [packages/storage/README.md](packages/storage/README.md) и [packages/sync/README.md](packages/sync/README.md). Зона профиля задаётся `RUNPILOT_TIMEZONE` (по умолчанию `Europe/Moscow`).
+
 Проверки из корня репозитория:
 
     PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s apps/api/tests -v
+    PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s packages/storage/tests
+    PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s packages/sync/tests
     PYTHONDONTWRITEBYTECODE=1 uv run python docs/contracts/verify.py
     node --test "apps/web/tests/*.test.js"
 

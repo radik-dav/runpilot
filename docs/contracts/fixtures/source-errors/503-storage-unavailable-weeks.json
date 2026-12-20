@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "id": "source-error-503-storage-unavailable-weeks",
+    "title": "503: хранилище недоступно, обзор реального источника",
+    "synthetic": true,
+    "prd": [
+      "P5"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/weeks",
+    "query": {
+      "source": "garmin",
+      "sport": "run",
+      "week": "2026-12-07"
+    }
+  },
+  "expected": {
+    "status": 503,
+    "body": {
+      "error": {
+        "code": "storage_unavailable",
+        "message": "Хранилище истории недоступно",
+        "details": {
+          "retryable": true
+        }
+      }
+    }
+  },
+  "notes": "Хранилище не настроено или не отвечает, поэтому наличие снимка неизвестно. Ошибка проверяется раньше снимка: демонстрационные занятия не подставляются. Для source=demo тот же запрос отвечает 200."
+}

@@ -1,8 +1,14 @@
 {
   "schema_version": "1.0",
-  "contract": "docs/contracts/weeks.md",
+  "contracts": {
+    "weeks": "docs/contracts/weeks.md",
+    "sources": "docs/contracts/sources.md"
+  },
   "schemas": {
     "weeks_response": "docs/contracts/schemas/weeks-response.schema.json",
+    "sources_response": "docs/contracts/schemas/sources-response.schema.json",
+    "source_response": "docs/contracts/schemas/source-response.schema.json",
+    "sync_response": "docs/contracts/schemas/sync-response.schema.json",
     "error": "docs/contracts/schemas/error.schema.json"
   },
   "verify_command": "uv run python docs/contracts/verify.py",
@@ -15,13 +21,39 @@
     "docs/contracts/fixtures/weeks/incomplete-coverage.json",
     "docs/contracts/fixtures/weeks/in-progress-week.json",
     "docs/contracts/fixtures/weeks/uncovered-day-with-activity.json",
-    "docs/contracts/fixtures/weeks/timezone-change.json"
+    "docs/contracts/fixtures/weeks/timezone-change.json",
+    "docs/contracts/fixtures/weeks/garmin-snapshot.json",
+    "docs/contracts/fixtures/sources/sources-empty.json",
+    "docs/contracts/fixtures/sources/sources-active.json",
+    "docs/contracts/fixtures/sources/source-active.json",
+    "docs/contracts/fixtures/sources/source-active-no-history.json",
+    "docs/contracts/fixtures/sources/source-disconnect.json",
+    "docs/contracts/fixtures/sources/source-delete.json",
+    "docs/contracts/fixtures/syncs/sync-start.json",
+    "docs/contracts/fixtures/syncs/sync-start-repeat.json",
+    "docs/contracts/fixtures/syncs/sync-complete.json",
+    "docs/contracts/fixtures/syncs/sync-partial-page-limit.json",
+    "docs/contracts/fixtures/syncs/sync-partial-skipped-records.json",
+    "docs/contracts/fixtures/syncs/sync-partial-repeated-page.json",
+    "docs/contracts/fixtures/syncs/sync-partial-overlapping-page.json",
+    "docs/contracts/fixtures/syncs/sync-failed-timeout.json",
+    "docs/contracts/fixtures/syncs/sync-failed-auth.json",
+    "docs/contracts/fixtures/syncs/sync-interrupted-disconnected.json",
+    "docs/contracts/fixtures/syncs/sync-interrupted-restarted.json"
   ],
   "error_fixtures": [
     "docs/contracts/fixtures/errors/422-invalid-week.json",
     "docs/contracts/fixtures/errors/422-invalid-sport.json",
     "docs/contracts/fixtures/errors/404-activity-not-found.json",
     "docs/contracts/fixtures/errors/404-source-not-found.json",
-    "docs/contracts/fixtures/errors/503-source-unavailable.json"
+    "docs/contracts/fixtures/errors/503-source-unavailable.json",
+    "docs/contracts/fixtures/source-errors/404-source-not-found.json",
+    "docs/contracts/fixtures/source-errors/404-sync-not-found.json",
+    "docs/contracts/fixtures/source-errors/409-source-disconnected.json",
+    "docs/contracts/fixtures/source-errors/422-confirmation-required-missing.json",
+    "docs/contracts/fixtures/source-errors/422-confirmation-required-mismatch.json",
+    "docs/contracts/fixtures/source-errors/503-source-unavailable.json",
+    "docs/contracts/fixtures/source-errors/503-storage-unavailable-weeks.json",
+    "docs/contracts/fixtures/source-errors/503-storage-unavailable-sources.json"
   ]
 }

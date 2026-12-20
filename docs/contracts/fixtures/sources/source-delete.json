@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "id": "source-delete",
+    "title": "Источник удалён с подтверждением",
+    "synthetic": true,
+    "prd": [
+      "P6"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Удаление источника с идущим импортом. Импорт останавливается, источник, его импорты и занятия удаляются одной транзакцией."
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/sources/garmin",
+    "body": {
+      "source": "garmin"
+    }
+  },
+  "input": {
+    "syncs": [
+      "sync-complete",
+      "sync-start"
+    ]
+  },
+  "expected": {
+    "status": 204,
+    "body": null
+  },
+  "notes": "Тела у ответа нет. После удаления список источников совпадает с sources/sources-empty.json, GET /api/v1/sources/garmin отвечает 404 source_not_found, GET /api/v1/syncs/{id} — 404 sync_not_found, обзор недель — 503 source_unavailable. Демо и другие источники не меняются."
+}

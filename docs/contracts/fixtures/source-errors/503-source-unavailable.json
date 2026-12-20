@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "id": "source-error-503-source-unavailable",
+    "title": "503: команда коннектора не задана",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/sources/garmin/sync"
+  },
+  "expected": {
+    "status": 503,
+    "body": {
+      "error": {
+        "code": "source_unavailable",
+        "message": "Команда коннектора не задана: чтение не запущено",
+        "details": {
+          "source": "garmin",
+          "reason": "connector_not_configured",
+          "retryable": false,
+          "last_success_at": null
+        }
+      }
+    }
+  },
+  "notes": "Внешних соединений нет, импорт не создаётся, запись источника не появляется. Повтор без изменения настроек бессмыслен, поэтому retryable равен false."
+}

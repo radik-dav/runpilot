@@ -139,7 +139,13 @@ class WeeksContractTests(LiveServerCase):
             with self.subTest(fixture=fixture["meta"]["id"]):
                 query = urllib.parse.urlencode(fixture["request"]["query"])
                 status, body = self.get(fixture["request"]["path"] + (f"?{query}" if query else ""))
-                self.assertEqual((status, body), (fixture["expected"]["status"], fixture["expected"]["body"]))
+                if fixture["meta"]["id"] == "error-503-source-unavailable":
+                    # M2: без настроенного хранилища наличие снимка неизвестно — storage_unavailable.
+                    self.assertEqual(status, 503)
+                    self.assertEqual(body["error"]["code"], "storage_unavailable")
+                    self.assertEqual(body["error"]["details"], {"retryable": True})
+                else:
+                    self.assertEqual((status, body), (fixture["expected"]["status"], fixture["expected"]["body"]))
 
     def test_missing_or_empty_parameter_gives_envelope_422(self):
         no_source = {"sport": "run", "week": "2026-12-07"}
@@ -161,12 +167,12 @@ class WeeksContractTests(LiveServerCase):
     def test_error_precedence(self):
         """Из нескольких проблем в ответе одна, в порядке контракта: источник, неделя, вид спорта."""
         cases = [
-            (weeks_query(source="garmin", sport="swim", week="2026-12-08"), 503, "source_unavailable"),
+            (weeks_query(source="garmin", sport="swim", week="2026-12-08"), 503, "storage_unavailable"),
             (weeks_query(source="unknown-source", sport="swim", week="2026-12-08"), 404, "source_not_found"),
             (weeks_query(source="", sport="swim", week="2026-12-08"), 422, "invalid_source"),
             (weeks_query(source="  ", sport="swim", week="2026-12-08"), 422, "invalid_source"),
             # Источник — раньше отсутствующих недели и вида спорта.
-            ("source=garmin&sport=swim", 503, "source_unavailable"),
+            ("source=garmin&sport=swim", 503, "storage_unavailable"),
             ("source=unknown-source&week=2026-12-08", 404, "source_not_found"),
             ("source=&sport=swim", 422, "invalid_source"),
             # Неделя раньше вида спорта — и для неверных значений, и для отсутствующих параметров.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://runpilot.local/schemas/error.v1.json",
-  "title": "RunPilot unified error envelope (422, 404, 503)",
+  "title": "RunPilot unified error envelope (404, 409, 422, 503)",
   "type": "object",
   "additionalProperties": false,
   "required": ["error"],
@@ -18,7 +18,11 @@
             "invalid_source",
             "source_not_found",
             "activity_not_found",
-            "source_unavailable"
+            "source_unavailable",
+            "sync_not_found",
+            "source_disconnected",
+            "confirmation_required",
+            "storage_unavailable"
           ]
         },
         "message": { "type": "string", "minLength": 1 },

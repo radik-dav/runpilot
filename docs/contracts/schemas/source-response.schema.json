@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runpilot.local/schemas/source-response.v1.json",
+  "title": "RunPilot GET /api/v1/sources/{id} and POST /api/v1/sources/{id}/disconnect 200 response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    }
+  },
+  "$defs": {
+    "sourceKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "until"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "until": {
+          "$ref": "#/$defs/utcTimestamp"
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "page"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "page_limit_reached",
+            "page_repeated",
+            "page_overlap",
+            "duplicate_record",
+            "invalid_record",
+            "invalid_metric"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "state",
+        "started_at",
+        "finished_at",
+        "offset",
+        "received",
+        "saved",
+        "skipped_duplicate",
+        "skipped_invalid",
+        "coverage",
+        "error_code",
+        "diagnostics"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "$ref": "#/$defs/sourceKey"
+        },
+        "state": {
+          "enum": [
+            "running",
+            "complete",
+            "partial",
+            "failed",
+            "interrupted"
+          ]
+        },
+        "started_at": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "received": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "saved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped_duplicate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped_invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/interval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "auth_error",
+                "rate_limited",
+                "invalid_limit",
+                "tool_error",
+                "timeout",
+                "protocol_error",
+                "source_error",
+                "source_disconnected",
+                "process_restarted"
+              ]
+            }
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "state",
+        "last_success_at",
+        "coverage",
+        "last_sync"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/sourceKey"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "disconnected"
+          ]
+        },
+        "last_success_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interval"
+          }
+        },
+        "last_sync": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

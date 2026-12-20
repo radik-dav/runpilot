@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "id": "sync-partial-repeated-page",
+    "title": "Импорт неполный: вторая страница повторила первую",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Источник на запрос со смещением 20 вернул уже полученные идентификаторы. Обход остановлен, записи повторной страницы получены, но не сохранены повторно."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000009"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000009",
+    "source": "garmin",
+    "started_at": "2026-12-19T20:00:00Z",
+    "finished_at": "2026-12-19T20:00:04Z",
+    "pages": [
+      {
+        "size": 20
+      },
+      {
+        "size": 20,
+        "repeated": true
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "source": "garmin",
+        "state": "partial",
+        "started_at": "2026-12-19T20:00:00Z",
+        "finished_at": "2026-12-19T20:00:04Z",
+        "offset": 40,
+        "received": 40,
+        "saved": 20,
+        "skipped_duplicate": 20,
+        "skipped_invalid": 0,
+        "coverage": null,
+        "error_code": null,
+        "diagnostics": [
+          {
+            "code": "page_repeated",
+            "page": 2,
+            "count": 20
+          }
+        ]
+      }
+    }
+  },
+  "notes": "Получено 40 = сохранено 20 + пропущено дублей 20. Смещение равно числу полученных записей. Повтор страницы отменяет подтверждение покрытия: coverage равно null."
+}

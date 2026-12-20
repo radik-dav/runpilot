@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "id": "sync-partial-overlapping-page",
+    "title": "Импорт неполный: вторая страница пересеклась с первой",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Список на стороне источника сдвинулся: три записи второй страницы уже получены на первой. Повторы пропущены, остальные записи сохранены, последняя страница пуста."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000010"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "source": "garmin",
+    "started_at": "2026-12-19T20:30:00Z",
+    "finished_at": "2026-12-19T20:30:08Z",
+    "pages": [
+      {
+        "size": 20
+      },
+      {
+        "size": 20,
+        "overlap": 3
+      },
+      {
+        "size": 5
+      },
+      {
+        "size": 0
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "source": "garmin",
+        "state": "partial",
+        "started_at": "2026-12-19T20:30:00Z",
+        "finished_at": "2026-12-19T20:30:08Z",
+        "offset": 45,
+        "received": 45,
+        "saved": 42,
+        "skipped_duplicate": 3,
+        "skipped_invalid": 0,
+        "coverage": null,
+        "error_code": null,
+        "diagnostics": [
+          {
+            "code": "page_overlap",
+            "page": 2,
+            "count": 3
+          }
+        ]
+      }
+    }
+  },
+  "notes": "При сдвиге окна выдачи часть записей могла остаться непрочитанной, поэтому пересечение страниц отменяет подтверждение покрытия даже при пустой последней странице."
+}

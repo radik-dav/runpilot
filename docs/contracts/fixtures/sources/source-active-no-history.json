@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "id": "source-active-no-history",
+    "title": "Активный источник без истории: первый импорт завершён с ошибкой",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Запуск чтения принят, запись источника создана, но авторизация коннектора не удалась. Истории нет, время последнего успешного обновления неизвестно."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/sources/garmin"
+  },
+  "input": {
+    "state": "active",
+    "syncs": [
+      "sync-failed-auth"
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "source": {
+        "id": "garmin",
+        "state": "active",
+        "last_success_at": null,
+        "coverage": [],
+        "last_sync": {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "source": "garmin",
+          "state": "failed",
+          "started_at": "2026-12-19T18:00:00Z",
+          "finished_at": "2026-12-19T18:00:02Z",
+          "offset": 0,
+          "received": 0,
+          "saved": 0,
+          "skipped_duplicate": 0,
+          "skipped_invalid": 0,
+          "coverage": null,
+          "error_code": "auth_error",
+          "diagnostics": []
+        }
+      }
+    }
+  },
+  "notes": "Сбой виден по last_sync.state и last_sync.error_code. Обзор недель этого источника отвечает 503 source_unavailable: снимка нет, демо не подставляется."
+}

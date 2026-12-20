@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "id": "source-disconnect",
+    "title": "Источник отключён во время чтения: история сохранена",
+    "synthetic": true,
+    "prd": [
+      "P6"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Пользователь отключил источник при втором импорте. Импорт прерван, источник перешёл в disconnected, занятия и подтверждённое покрытие сохранились."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/sources/garmin/disconnect"
+  },
+  "input": {
+    "state": "disconnected",
+    "syncs": [
+      "sync-complete",
+      "sync-interrupted-disconnected"
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "source": {
+        "id": "garmin",
+        "state": "disconnected",
+        "last_success_at": "2026-12-19T10:00:07Z",
+        "coverage": [
+          {
+            "from": "2026-01-05T06:00:00Z",
+            "until": "2026-12-20T08:00:00Z"
+          }
+        ],
+        "last_sync": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "source": "garmin",
+          "state": "interrupted",
+          "started_at": "2026-12-20T08:00:00Z",
+          "finished_at": "2026-12-20T08:00:05Z",
+          "offset": 40,
+          "received": 40,
+          "saved": 40,
+          "skipped_duplicate": 0,
+          "skipped_invalid": 0,
+          "coverage": {
+            "from": "2026-01-05T06:00:00Z",
+            "until": "2026-12-20T08:00:00Z"
+          },
+          "error_code": "source_disconnected",
+          "diagnostics": []
+        }
+      }
+    }
+  },
+  "notes": "last_success_at не изменился: прерванный импорт не считается успешным обновлением. Покрытие источника — объединение интервалов обоих импортов. Запуск чтения по отключённому источнику даёт 409 source_disconnected."
+}
