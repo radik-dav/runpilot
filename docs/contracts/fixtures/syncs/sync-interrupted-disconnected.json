@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "id": "sync-interrupted-disconnected",
+    "title": "Импорт прерван: источник отключён во время чтения",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Две страницы записаны, затем пользователь отключил источник. Целые страницы остаются в истории, источник переходит в disconnected."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000006"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "source": "garmin",
+    "started_at": "2026-12-20T08:00:00Z",
+    "finished_at": "2026-12-20T08:00:05Z",
+    "oldest_activity_at": "2026-01-05T06:00:00Z",
+    "pages": [
+      {
+        "size": 20
+      },
+      {
+        "size": 20
+      },
+      {
+        "interrupted": "source_disconnected"
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "source": "garmin",
+        "state": "interrupted",
+        "started_at": "2026-12-20T08:00:00Z",
+        "finished_at": "2026-12-20T08:00:05Z",
+        "offset": 40,
+        "received": 40,
+        "saved": 40,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": {
+          "from": "2026-01-05T06:00:00Z",
+          "until": "2026-12-20T08:00:00Z"
+        },
+        "error_code": "source_disconnected",
+        "diagnostics": []
+      }
+    }
+  },
+  "notes": "В хранилище нет частично записанной страницы. Отключение не меняет время последнего успешного обновления."
+}

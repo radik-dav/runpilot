@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "id": "sync-failed-auth",
+    "title": "Импорт завершён с ошибкой: авторизация коннектора не удалась",
+    "synthetic": true,
+    "prd": [
+      "P2"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Первая же страница не получена. Записей нет, покрытие не подтверждено, снимка у источника нет."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-000000000005"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "source": "garmin",
+    "started_at": "2026-12-19T18:00:00Z",
+    "finished_at": "2026-12-19T18:00:02Z",
+    "pages": [
+      {
+        "error": "auth_error"
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "source": "garmin",
+        "state": "failed",
+        "started_at": "2026-12-19T18:00:00Z",
+        "finished_at": "2026-12-19T18:00:02Z",
+        "offset": 0,
+        "received": 0,
+        "saved": 0,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": null,
+        "error_code": "auth_error",
+        "diagnostics": []
+      }
+    }
+  },
+  "notes": "Сбой виден пользователю по коду auth_error без исходного текста ответа провайдера. Обзор недель источника отвечает 503 source_unavailable."
+}

@@ -1,0 +1,345 @@
+{
+  "meta": {
+    "id": "weeks-garmin-snapshot",
+    "title": "Реальный источник: обзор по сохранённому снимку",
+    "synthetic": true,
+    "prd": [
+      "P2",
+      "P5"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Неделя 2026-01-05 — первая неделя сохранённой истории. Подтверждённое покрытие начинается с самого старого занятия (понедельник, 09:00 по зоне профиля), поэтому начало понедельника и вся предыдущая неделя — пробелы данных, а не дни отдыха. Велосипедная запись в ответе бега не участвует."
+  },
+  "snapshot": "source-active",
+  "request": {
+    "source": "garmin",
+    "sport": "run",
+    "week": "2026-01-05"
+  },
+  "input": {
+    "profile": {
+      "user_id": "local-user",
+      "timezone": "Europe/Moscow"
+    },
+    "as_of": "2026-12-20T09:00:00Z",
+    "coverage": [
+      {
+        "from": "2026-01-05T06:00:00Z",
+        "until": "2026-12-19T10:00:00Z",
+        "status": "complete"
+      }
+    ],
+    "activities": [
+      {
+        "id": "00000000-0000-4000-8000-000000000101",
+        "source": "garmin",
+        "sport": "run",
+        "started_at_utc": "2026-01-05T06:00:00Z",
+        "distance_m": 8000,
+        "duration_s": 2700
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000102",
+        "source": "garmin",
+        "sport": "bike",
+        "started_at_utc": "2026-01-06T06:00:00Z",
+        "distance_m": 25000,
+        "duration_s": 3600
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000103",
+        "source": "garmin",
+        "sport": "run",
+        "started_at_utc": "2026-01-08T05:30:00Z",
+        "distance_m": 6000,
+        "duration_s": 1980
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000104",
+        "source": "garmin",
+        "sport": "run",
+        "started_at_utc": "2026-01-10T08:00:00Z",
+        "distance_m": 12000,
+        "duration_s": 3900
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "source": "garmin",
+      "sport": "run",
+      "timezone": "Europe/Moscow",
+      "as_of": "2026-12-20T09:00:00Z",
+      "comparison": {
+        "status": "incomplete",
+        "dynamics_available": false,
+        "change_m": null,
+        "change_percent": null,
+        "unavailable_reasons": [
+          "incomplete_coverage"
+        ]
+      },
+      "weeks": {
+        "current": {
+          "week_start": "2026-01-05",
+          "week_end": "2026-01-11",
+          "starts_at": "2026-01-05T00:00:00+03:00",
+          "ends_at": "2026-01-12T00:00:00+03:00",
+          "coverage_status": "incomplete",
+          "covered_days": 6,
+          "total_m": null,
+          "duration_s": null,
+          "sessions": 3,
+          "days": [
+            {
+              "date": "2026-01-05",
+              "weekday": 1,
+              "state": "partial",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 1,
+              "activity_ids": [
+                "00000000-0000-4000-8000-000000000101"
+              ],
+              "gaps": [
+                {
+                  "from": "2026-01-05T00:00:00+03:00",
+                  "until": "2026-01-05T09:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2026-01-06",
+              "weekday": 2,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-01-07",
+              "weekday": 3,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-01-08",
+              "weekday": 4,
+              "state": "active",
+              "distance_m": 6000,
+              "duration_s": 1980,
+              "sessions": 1,
+              "activity_ids": [
+                "00000000-0000-4000-8000-000000000103"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-01-09",
+              "weekday": 5,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            },
+            {
+              "date": "2026-01-10",
+              "weekday": 6,
+              "state": "active",
+              "distance_m": 12000,
+              "duration_s": 3900,
+              "sessions": 1,
+              "activity_ids": [
+                "00000000-0000-4000-8000-000000000104"
+              ],
+              "gaps": []
+            },
+            {
+              "date": "2026-01-11",
+              "weekday": 7,
+              "state": "rest",
+              "distance_m": 0,
+              "duration_s": 0,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": []
+            }
+          ],
+          "activities": [
+            {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "source": "garmin",
+              "sport": "run",
+              "started_at": "2026-01-05T09:00:00+03:00",
+              "started_at_utc": "2026-01-05T06:00:00Z",
+              "distance_m": 8000,
+              "duration_s": 2700,
+              "url": "/api/v1/activities/00000000-0000-4000-8000-000000000101"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000103",
+              "source": "garmin",
+              "sport": "run",
+              "started_at": "2026-01-08T08:30:00+03:00",
+              "started_at_utc": "2026-01-08T05:30:00Z",
+              "distance_m": 6000,
+              "duration_s": 1980,
+              "url": "/api/v1/activities/00000000-0000-4000-8000-000000000103"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000104",
+              "source": "garmin",
+              "sport": "run",
+              "started_at": "2026-01-10T11:00:00+03:00",
+              "started_at_utc": "2026-01-10T08:00:00Z",
+              "distance_m": 12000,
+              "duration_s": 3900,
+              "url": "/api/v1/activities/00000000-0000-4000-8000-000000000104"
+            }
+          ]
+        },
+        "previous": {
+          "week_start": "2025-12-29",
+          "week_end": "2026-01-04",
+          "starts_at": "2025-12-29T00:00:00+03:00",
+          "ends_at": "2026-01-05T00:00:00+03:00",
+          "coverage_status": "incomplete",
+          "covered_days": 0,
+          "total_m": null,
+          "duration_s": null,
+          "sessions": 0,
+          "days": [
+            {
+              "date": "2025-12-29",
+              "weekday": 1,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2025-12-29T00:00:00+03:00",
+                  "until": "2025-12-30T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2025-12-30",
+              "weekday": 2,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2025-12-30T00:00:00+03:00",
+                  "until": "2025-12-31T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2025-12-31",
+              "weekday": 3,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2025-12-31T00:00:00+03:00",
+                  "until": "2026-01-01T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2026-01-01",
+              "weekday": 4,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2026-01-01T00:00:00+03:00",
+                  "until": "2026-01-02T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2026-01-02",
+              "weekday": 5,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2026-01-02T00:00:00+03:00",
+                  "until": "2026-01-03T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2026-01-03",
+              "weekday": 6,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2026-01-03T00:00:00+03:00",
+                  "until": "2026-01-04T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            },
+            {
+              "date": "2026-01-04",
+              "weekday": 7,
+              "state": "missing",
+              "distance_m": null,
+              "duration_s": null,
+              "sessions": 0,
+              "activity_ids": [],
+              "gaps": [
+                {
+                  "from": "2026-01-04T00:00:00+03:00",
+                  "until": "2026-01-05T00:00:00+03:00",
+                  "reason": "sync_gap"
+                }
+              ]
+            }
+          ],
+          "activities": []
+        }
+      },
+      "evidence": {}
+    }
+  }
+}

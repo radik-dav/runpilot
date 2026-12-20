@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "id": "source-error-422-confirmation-required-missing",
+    "title": "422: удаление без подтверждения",
+    "synthetic": true,
+    "prd": [
+      "P6"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/sources/garmin",
+    "query": {}
+  },
+  "expected": {
+    "status": 422,
+    "body": {
+      "error": {
+        "code": "confirmation_required",
+        "message": "Для удаления источника повторите его идентификатор в поле source тела запроса",
+        "details": {
+          "field": "source",
+          "reason": "missing"
+        }
+      }
+    }
+  },
+  "notes": "Тело запроса отсутствует, не является объектом или не содержит source. Данные не удаляются: источник, импорты и занятия остаются без изменений."
+}

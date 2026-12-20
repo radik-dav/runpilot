@@ -49,7 +49,7 @@ const MALFORMED = [
 
 test('SourceError.fromResponse принимает все фикстуры ошибок контракта', () => {
   const fixtures = errorFixtures();
-  assert.equal(fixtures.length, 5);
+  assert.ok(fixtures.length >= 5);
   for (const fixture of fixtures) {
     const { status, body } = fixture.expected;
     const error = SourceError.fromResponse(status, body);

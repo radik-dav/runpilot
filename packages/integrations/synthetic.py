@@ -7,13 +7,35 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .models import MAX_LIMIT, MIN_LIMIT
-from .stdio import GarminMcpStdioClient, McpToolError
-from .traverse import traverse_activities
+from .models import MAX_LIMIT, MIN_LIMIT, PageBatch
+from .stdio import GarminMcpStdioClient, McpProtocolError, McpTimeoutError, McpToolError
+from .traverse import PageHandler, traverse_activities
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "activities_page.json"
-SCENARIOS = ("main", "empty", "repeat", "overlap", "failure", "limit", "validation")
+STREAM_SCENARIOS = (
+    "multipage",
+    "duplicate",
+    "auth_error",
+    "invalid_limit",
+    "tool_error",
+    "timeout",
+    "protocol_error",
+)
+SCENARIOS = ("main", "empty", "repeat", "overlap", "failure", "limit", "validation", *STREAM_SCENARIOS)
+MULTIPAGE_RECORDS = 45
+
+# Сценарии сбоя: первое сбойное смещение (до него страницы чистые) и ожидаемая категория диагностики.
+FAULT_OFFSETS = {"auth_error": 40, "invalid_limit": 20, "tool_error": 20, "timeout": 20, "protocol_error": 20}
+
+# Тексты ошибок инструмента: клиент относит их к категориям по содержанию, в диагностику они не попадают.
+TOOL_ERROR_TEXTS = {
+    "auth_error": "Требуется вход: учётные данные Garmin устарели",
+    "invalid_limit": "limit должен быть от 1 до 50",
+    "tool_error": "garmin_internal_error",
+    "rate_limited": "Garmin ограничил частоту запросов. Повторите позже.",
+}
+CLIENT_TIMEOUTS = {"timeout": 0.5}
 
 TOOL_SCHEMA: dict[str, Any] = {
     "name": "get_activities",
@@ -64,6 +86,10 @@ class SyntheticGarminBackend:
             raise ValueError("limit должен быть от 1 до 50")
         self.calls.append({"tool": "get_activities", "start": start, "limit": limit})
 
+        fault = self.fault(start)
+        if fault is not None:
+            raise fault
+
         if self.scenario == "main":
             return copy.deepcopy(self.fixture_records[start:start + limit])
         if self.scenario == "empty":
@@ -90,11 +116,31 @@ class SyntheticGarminBackend:
             return copy.deepcopy(self.history[start:start + limit])
         if self.scenario == "validation":
             return copy.deepcopy(self.fixture_records[start:start + limit])
+        if self.scenario in FAULT_OFFSETS:
+            return copy.deepcopy(self.history[start:start + limit])
+        if self.scenario == "multipage":
+            return copy.deepcopy(self.history[start:start + min(limit, MULTIPAGE_RECORDS - start)])
+        if self.scenario == "duplicate":
+            page = copy.deepcopy(self.history[start:start + limit])
+            if start == 0:
+                page[19] = copy.deepcopy(page[5])
+            return page
         return []
+
+    def fault(self, start: int) -> Exception | None:
+        """Сбой источника на странице start — то же исключение, что поднял бы stdio-клиент."""
+        first_failing = FAULT_OFFSETS.get(self.scenario)
+        if first_failing is None or start < first_failing:
+            return None
+        if self.scenario == "timeout":
+            return McpTimeoutError("Таймаут ответа Garmin MCP на tools/call")
+        if self.scenario == "protocol_error":
+            return McpProtocolError("Ответ get_activities не содержит список activities")
+        return McpToolError(self.scenario, f"Synthetic {self.scenario}")
 
     def tool_error(self, start: int) -> dict[str, Any] | None:
         if self.scenario == "failure" and start > 0:
-            return {"error": "Garmin ограничил частоту запросов. Повторите позже."}
+            return {"error": TOOL_ERROR_TEXTS["rate_limited"]}
         return None
 
 
@@ -107,6 +153,13 @@ def serve_stdio(scenario: str) -> None:
         message = {"jsonrpc": "2.0", "id": request_id, "result": dict(result)}
         stdout.write(json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n")
         stdout.flush()
+
+    def reply_tool_error(request_id: Any, error: dict[str, Any]) -> None:
+        reply(request_id, {
+            "isError": True,
+            "structuredContent": error,
+            "content": [{"type": "text", "text": json.dumps(error, ensure_ascii=False)}],
+        })
 
     for raw_line in stdin:
         line = raw_line.strip()
@@ -162,13 +215,22 @@ def serve_stdio(scenario: str) -> None:
                 continue
             error = backend.tool_error(start)
             if error is not None:
+                reply_tool_error(request_id, error)
+                continue
+            try:
+                activities = backend.get_activities(start, limit)
+            except McpToolError as exc:
+                reply_tool_error(request_id, {"error": TOOL_ERROR_TEXTS[exc.category]})
+                continue
+            except McpTimeoutError:
+                continue  # сервер молчит: клиент завершает ожидание по таймауту
+            except McpProtocolError:
                 reply(request_id, {
-                    "isError": True,
-                    "structuredContent": error,
-                    "content": [{"type": "text", "text": json.dumps(error, ensure_ascii=False)}],
+                    "isError": False,
+                    "structuredContent": {"status": "ok"},  # успешный ответ без списка activities
+                    "content": [{"type": "text", "text": '{"status":"ok"}'}],
                 })
                 continue
-            activities = backend.get_activities(start, limit)
             structured = {"activities": activities}
             reply(request_id, {
                 "isError": False,
@@ -179,17 +241,33 @@ def serve_stdio(scenario: str) -> None:
             reply(request_id, {})
 
 
+class LoggedSource:
+    """Источник, пишущий запросы страниц в общий с обработчиком журнал порядка вызовов."""
+
+    def __init__(self, source: Any, log: list[str]) -> None:
+        self._source = source
+        self._log = log
+
+    def get_activities(self, start: int, limit: int) -> list[Mapping[str, Any]]:
+        self._log.append(f"fetch:{start}")
+        return self._source.get_activities(start, limit)
+
+
 def run_scenario(
     scenario: str,
     *,
     max_pages: int = 20,
     limit: int = 20,
+    timeout: float = 10.0,
+    on_page: PageHandler | None = None,
+    call_log: list[str] | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     env = {key: value for key, value in os.environ.items() if not key.startswith("GARMIN_")}
     command = [sys.executable, "-m", "packages.integrations.synthetic", "serve", "--scenario", scenario]
-    with GarminMcpStdioClient(command, timeout=10.0, env=env) as client:
+    with GarminMcpStdioClient(command, timeout=timeout, env=env) as client:
         tools = client.list_tools()
-        result = traverse_activities(client, limit=limit, max_pages=max_pages)
+        source: Any = client if call_log is None else LoggedSource(client, call_log)
+        result = traverse_activities(source, limit=limit, max_pages=max_pages, on_page=on_page)
         meta = {
             "server_info": client.server_info,
             "protocol_version": client.protocol_version,
@@ -218,6 +296,41 @@ def check_invariants(result: Any) -> list[str]:
         forbidden = {"activityName", "activity_name", "startTimeLocal", "start_time_local", "coordinates", "raw"}
         if forbidden.intersection(serialized):
             errors.append("В нормализованную запись попали приватные или сырые поля")
+    dumped = json.dumps(result.to_dict(), ensure_ascii=False)
+    if any(text in dumped for text in TOOL_ERROR_TEXTS.values()):
+        errors.append("В итог попал исходный текст ответа провайдера")
+    return errors
+
+
+def check_stream(result: Any, batches: list[PageBatch], call_log: list[str]) -> list[str]:
+    errors: list[str] = []
+    if len(result.calls) not in (len(batches), len(batches) + 1):
+        return [
+            f"Число вызовов источника ({len(result.calls)}) "
+            f"не согласуется с числом переданных страниц ({len(batches)})"
+        ]
+    if [activity for batch in batches for activity in batch.activities] != result.activities:
+        errors.append("Переданные обработчику занятия не совпадают с занятиями итога")
+    expected_log: list[str] = []
+    for index, batch in enumerate(batches):
+        calls = result.calls[:index + 1]
+        call = calls[-1]
+        if (call.page, call.start, call.limit, call.received) != (batch.page, batch.start, batch.limit, batch.received):
+            errors.append(f"Страница {batch.page}: пакет не совпадает с вызовом источника")
+        if batch.received != len(batch.activities) + batch.duplicates_skipped + batch.records_skipped:
+            errors.append(f"Страница {batch.page}: полученные записи не разложились по счётчикам пакета")
+        if batch.records_received != sum(item.received for item in calls):
+            errors.append(f"Страница {batch.page}: накопленное число полученных записей неверно")
+        if batch.next_offset != batch.start + batch.received:
+            errors.append(f"Страница {batch.page}: смещение следующего запроса неверно")
+        expected_log += [f"fetch:{batch.start}", f"page:{batch.page}"]
+    terminating_fetch = f"fetch:{result.next_offset}"
+    if len(result.calls) == len(batches) + 1:
+        expected_log.append(terminating_fetch)
+    if call_log not in (expected_log, expected_log + [terminating_fetch]):
+        errors.append(f"Обработчик вызван не между запросами: {call_log} вместо {expected_log}")
+    if batches and batches[-1].next_offset != result.next_offset:
+        errors.append("Смещение последнего пакета не равно итоговому")
     return errors
 
 
@@ -254,9 +367,25 @@ def verify_scenario(scenario: str) -> dict[str, Any]:
             "rejected": rejected,
         }
 
+    streaming = scenario in STREAM_SCENARIOS
+    call_log: list[str] = []
+    batches: list[PageBatch] = []
+
+    def on_page(batch: PageBatch) -> None:
+        call_log.append(f"page:{batch.page}")
+        batches.append(batch)
+
     max_pages = 2 if scenario == "limit" else 20
-    result, meta = run_scenario(scenario, max_pages=max_pages)
+    result, meta = run_scenario(
+        scenario,
+        max_pages=max_pages,
+        timeout=CLIENT_TIMEOUTS.get(scenario, 10.0),
+        on_page=on_page if streaming else None,
+        call_log=call_log if streaming else None,
+    )
     errors = check_invariants(result)
+    if streaming:
+        errors.extend(check_stream(result, batches, call_log))
     diagnostic_codes = [diagnostic.code for diagnostic in result.diagnostics]
     offsets = [(call.start, call.limit) for call in result.calls]
 
@@ -306,10 +435,14 @@ def verify_scenario(scenario: str) -> dict[str, Any]:
             offsets == [(0, 20)]
             and len(result.activities) == 20
             and "SOURCE_ERROR" in diagnostic_codes
+            and result.diagnostics[0].category == "rate_limited"
             and result.partial
             and not errors
         )
-        checks.append("Сбой на второй странице сохранил 20 записей первой страницы и пометил partial=True")
+        checks.append(
+            "Сбой на второй странице сохранил 20 записей первой страницы и пометил partial=True: "
+            f"SOURCE_ERROR с категорией {result.diagnostics[0].category}"
+        )
     elif scenario == "limit":
         ok = (
             offsets == [(0, 20), (20, 20)]
@@ -319,16 +452,63 @@ def verify_scenario(scenario: str) -> dict[str, Any]:
             and not errors
         )
         checks.append("Лимит max_pages=2 остановил обход с диагностикой PAGE_LIMIT_REACHED и partial=True")
+    elif scenario == "multipage":
+        ok = (
+            offsets == [(0, 20), (20, 20), (40, 20), (45, 20)]
+            and len(result.activities) == 45
+            and not result.partial
+            and result.coverage_confirmed
+            and [batch.received for batch in batches] == [20, 20, 5]
+            and not errors
+        )
+        checks.append(
+            "45 записей прочитаны страницами по 20, 20, 5; пустая четвёртая страница завершила обход: "
+            "partial=False, coverage_confirmed=True"
+        )
+    elif scenario == "duplicate":
+        ok = (
+            offsets == [(0, 20), (20, 20), (40, 20), (60, 20)]
+            and result.records_received == 60
+            and len(result.activities) == 59
+            and result.duplicates_skipped == 1
+            and not result.partial
+            and result.coverage_confirmed
+            and not errors
+        )
+        checks.append(
+            "Повтор activityId внутри первой страницы передан один раз: получено 60, уникальных 59, "
+            "дублей пропущено 1, partial=False, coverage_confirmed=True"
+        )
+    elif scenario in FAULT_OFFSETS:
+        clean_records = FAULT_OFFSETS[scenario]
+        source_errors = [diagnostic for diagnostic in result.diagnostics if diagnostic.code == "SOURCE_ERROR"]
+        category = source_errors[0].category if source_errors else None
+        clean_pages = clean_records // 20
+        clean_pages_text = "одной чистой страницы" if clean_pages == 1 else f"{clean_pages} чистых страниц"
+        ok = (
+            offsets == [(step, 20) for step in range(0, clean_records, 20)]
+            and category == scenario
+            and len(result.activities) == clean_records
+            and result.partial
+            and result.coverage_confirmed
+            and not errors
+        )
+        checks.append(
+            f"Сбой источника категории {category} после {clean_pages_text} ({clean_records} записей): "
+            f"SOURCE_ERROR -> partial=True, coverage_confirmed={result.coverage_confirmed}"
+        )
     else:
         ok = False
 
+    if streaming:
+        checks.append(f"Обработчик получил каждую страницу до следующего запроса: {call_log}")
     if meta["tools"] != ["get_activities"]:
         ok = False
         errors.append(f"Неожиданный список инструментов: {meta['tools']}")
     if errors:
         ok = False
 
-    return {
+    report: dict[str, Any] = {
         "scenario": scenario,
         "ok": ok,
         "checks": checks,
@@ -336,6 +516,10 @@ def verify_scenario(scenario: str) -> dict[str, Any]:
         "meta": meta,
         "result": result.to_dict(),
     }
+    if streaming:
+        report["call_order"] = call_log
+        report["pages"] = [batch.to_dict() for batch in batches]
+    return report
 
 
 def main(argv: Sequence[str] | None = None) -> int:

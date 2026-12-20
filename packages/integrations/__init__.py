@@ -4,16 +4,19 @@ from .models import (
     MAX_LIMIT,
     MAX_PAGES,
     MIN_LIMIT,
+    SOURCE_ERROR_CATEGORIES,
     Diagnostic,
     NormalizationOutcome,
     NormalizedActivity,
+    PageBatch,
     PageCall,
+    SourceErrorCategory,
     Sport,
     TraversalResult,
 )
 from .normalize import extract_external_id, normalize_activity, normalize_sport, parse_started_at_utc
-from .stdio import GarminMcpStdioClient, McpError, McpProtocolError, McpToolError
-from .traverse import ActivitiesPageSource, traverse_activities
+from .stdio import GarminMcpStdioClient, McpError, McpProtocolError, McpTimeoutError, McpToolError
+from .traverse import ActivitiesPageSource, PageHandler, traverse_activities
 
 __all__ = [
     "ActivitiesPageSource",
@@ -26,10 +29,15 @@ __all__ = [
     "MIN_LIMIT",
     "McpError",
     "McpProtocolError",
+    "McpTimeoutError",
     "McpToolError",
     "NormalizationOutcome",
     "NormalizedActivity",
+    "PageBatch",
     "PageCall",
+    "PageHandler",
+    "SOURCE_ERROR_CATEGORIES",
+    "SourceErrorCategory",
     "Sport",
     "TraversalResult",
     "extract_external_id",
