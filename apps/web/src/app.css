@@ -1,0 +1,261 @@
+/* Тёмная тема, как у остального RunPilot. Цвета серий проверены скриптом навыка dataviz
+   на поверхности карточки: CVD ΔE 27.5, контраст 4.6:1 и 4.7:1.
+   Перенесено из weeks/app.css: токены и общие примитивы; раскладка компонентов — в scoped-стилях. */
+:root {
+	color-scheme: dark;
+	--page: #101715;
+	--surface: #1b2521;
+	--control: #27352e;
+	--ink: #fafcf6;
+	--ink-2: #b4c5bd;
+	--ink-3: #93a79d;
+	--line: #2f3b36;
+	--baseline: #46524d;
+	--accent: #c0fa68;
+	--on-accent: #111;
+	--series-current: #338ced;
+	--series-previous: #e76624;
+	--warning: #fbb315;
+	--wash: rgba(250, 252, 246, 0.07);
+	--radius: 18px;
+	--plot-h: 116px;
+	--label-h: 18px;
+	--bar-w: 14px;
+}
+
+@media (min-width: 720px) {
+	:root {
+		--plot-h: 180px;
+		--bar-w: 22px;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+body {
+	margin: 0;
+	background: var(--page);
+	color: var(--ink);
+	font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.vh {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* Карточка и заголовки — общие для сводки, графика и раскрытого дня. */
+.card {
+	padding: 16px 14px;
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+@media (min-width: 720px) {
+	.card {
+		padding: 22px 24px;
+	}
+}
+
+.card__title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+.card__meta {
+	margin: 4px 0 0;
+	color: var(--ink-3);
+	font-size: 13px;
+}
+
+/* Загрузка и ошибки. */
+.state {
+	display: grid;
+	gap: 8px;
+	align-content: center;
+	justify-items: start;
+	min-height: 240px;
+	padding: 28px 18px;
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+.state__title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 650;
+}
+
+/* Значения из запроса (источник, вид спорта) бывают длинными и без пробелов. */
+.state__text {
+	margin: 0;
+	color: var(--ink-2);
+	overflow-wrap: anywhere;
+}
+
+.state__meta,
+.state__code {
+	overflow-wrap: anywhere;
+	margin: 0;
+	color: var(--ink-3);
+	font-size: 13px;
+}
+
+.state--error {
+	grid-template-columns: auto minmax(0, 1fr);
+}
+
+.state--error > .icon {
+	grid-column: 1;
+	margin-top: 3px;
+}
+
+.state--error > :not(.icon) {
+	grid-column: 2;
+}
+
+.state__facts {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 2px 14px;
+	margin: 0;
+	font-size: 14px;
+}
+
+.state__facts dt {
+	color: var(--ink-3);
+}
+
+.state__facts dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 42px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font: inherit;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.btn--secondary {
+	border: 1px solid var(--line);
+	background: var(--control);
+	color: var(--ink);
+}
+
+.btn:hover {
+	filter: brightness(1.06);
+}
+
+/* Предупреждение о неполных данных. */
+.notice {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 10px;
+	margin-top: 14px;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: rgba(251, 179, 21, 0.08);
+}
+
+.icon {
+	display: block;
+	color: var(--warning);
+}
+
+.notice__title {
+	margin: 0;
+	font-weight: 650;
+}
+
+.notice__list {
+	margin: 4px 0 0;
+	padding-left: 18px;
+	color: var(--ink-2);
+	font-size: 14px;
+}
+
+.notice__list li + li {
+	margin-top: 4px;
+}
+
+/* Цвета серий. */
+.swatch {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+
+.swatch--current {
+	background: var(--series-current);
+}
+
+.swatch--previous {
+	background: var(--series-previous);
+}
+
+/* Индикатор загрузки. */
+.spinner {
+	width: 22px;
+	height: 22px;
+	border: 3px solid var(--line);
+	border-top-color: var(--accent);
+	border-radius: 50%;
+	animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.spinner {
+		animation: none;
+	}
+}
+
+/* В режиме высокой контрастности цвета серий важнее системной палитры. */
+@media (forced-colors: active) {
+	.bar,
+	.swatch {
+		forced-color-adjust: none;
+	}
+}
