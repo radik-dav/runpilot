@@ -13,8 +13,9 @@ from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from apps.api.errors import (
     ApiError,
@@ -22,14 +23,17 @@ from apps.api.errors import (
     api_error_handler,
     confirmation_required,
     connector_unavailable,
+    invalid_feedback,
     invalid_input,
     missing_parameter,
+    run_not_found,
     source_disconnected,
     source_not_found,
     source_unavailable,
     storage_unavailable,
     sync_not_found,
 )
+from apps.api.runs import feedback_resource, iter_run_events, run_resource
 from apps.api.sources import (
     DEMO_PROFILE,
     DEMO_SOURCE,
@@ -44,13 +48,16 @@ from apps.api.sources import (
     weeks_snapshot,
 )
 from packages.activities.demo import summary
-from packages.activities.weeks import InvalidInputError, compare_weeks
+from packages.activities.weeks import SPORTS, InvalidInputError, compare_weeks
+from packages.agents.orchestrator import RunOrchestrator, default_weeks_provider
+from packages.llm import DisabledNarrator, HttpNarrator
 from packages.storage.config import db_url, profile_timezone
 from packages.storage.connection import connect
 from packages.storage.errors import SourceNotActive, StorageError
 from packages.storage.migrate import apply_migrations
-from packages.storage.models import LOCAL_USER_ID, Source
+from packages.storage.models import FEEDBACK_REASONS, LOCAL_USER_ID, Source
 from packages.storage.repository import Repository
+from packages.storage.run_store import InMemoryRunStore, PostgresRunStore, RunStore
 from packages.sync.errors import ConnectorNotConfigured
 from packages.sync.service import SyncService
 
@@ -59,6 +66,18 @@ logger = logging.getLogger("runpilot.api")
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 BUILD_DIR = WEB_DIR / "build"
 WEEKS_PATH = "/api/v1/weeks"
+SSE_POLL_INTERVAL_S = 0.15
+WEEK_MESSAGE = "Параметр week должен быть понедельником в формате YYYY-MM-DD"
+SPORT_MESSAGE = "Поддерживаются только виды спорта run и bike"
+
+
+class RunRequest(BaseModel):
+    """Тело `POST /api/v1/runs`: источник обязателен, спорт и неделя уточняются позже при `needs_input`."""
+
+    source: str
+    sport: str | None = None
+    week: str | None = None
+    question: str | None = None
 
 
 class ClientFiles(StaticFiles):
@@ -112,8 +131,64 @@ def get_sync_service(request: Request) -> SyncService | None:
     return getattr(request.app.state, "sync_service", None)
 
 
+def get_run_store(request: Request) -> RunStore | None:
+    return getattr(request.app.state, "run_store", None)
+
+
+def get_orchestrator(request: Request) -> RunOrchestrator | None:
+    return getattr(request.app.state, "orchestrator", None)
+
+
+def _build_run_store(repo: Repository | None) -> RunStore:
+    """Хранилище запусков: PostgreSQL при настроенной базе, иначе in-memory для демо без базы."""
+    url = db_url()
+    return PostgresRunStore(url) if url is not None else InMemoryRunStore()
+
+
+def _build_narrator():
+    """Адаптер модели по `RUNPILOT_LLM_*`; без полной настройки модель выключена."""
+    return HttpNarrator.from_env() or DisabledNarrator()
+
+
+def _require_monday(week: str) -> None:
+    """Неделя должна быть понедельником `YYYY-MM-DD`; иначе 422 `invalid_week`."""
+    try:
+        parsed = date.fromisoformat(week)
+    except ValueError as exc:
+        raise invalid_input(InvalidInputError("week", week, WEEK_MESSAGE, "invalid_format")) from exc
+    if parsed.isoformat() != week:
+        raise invalid_input(InvalidInputError("week", week, WEEK_MESSAGE, "invalid_format")) from None
+    if parsed.weekday() != 0:
+        raise invalid_input(InvalidInputError("week", week, WEEK_MESSAGE, "not_monday")) from None
+
+
+def _require_run_uuid(run_id: str) -> UUID:
+    """Идентификатор запуска — UUID; иначе 404 `run_not_found` без раскрытия существования."""
+    try:
+        return UUID(run_id)
+    except ValueError:
+        raise run_not_found(run_id) from None
+
+
+def _after_seq(request: Request) -> int:
+    """Номер последнего доставленного события из `Last-Event-ID` или `?after_seq=`."""
+    value = request.headers.get("Last-Event-ID")
+    if value is None:
+        value = request.query_params.get("after_seq")
+    if value is None:
+        return 0
+    try:
+        return max(int(value), 0)
+    except ValueError:
+        return 0
+
+
 def create_app(
-    *, repository: Repository | None = None, sync_service: SyncService | None = None
+    *,
+    repository: Repository | None = None,
+    sync_service: SyncService | None = None,
+    run_store: RunStore | None = None,
+    orchestrator: RunOrchestrator | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -121,6 +196,14 @@ def create_app(
         service = sync_service if sync_service is not None else (SyncService(repo) if repo is not None else None)
         app.state.repository = repo
         app.state.sync_service = service
+
+        store = run_store if run_store is not None else _build_run_store(repo)
+        app.state.run_store = store
+        orch = orchestrator if orchestrator is not None else RunOrchestrator(
+            store, narrator=_build_narrator(), weeks_provider=default_weeks_provider(repo)
+        )
+        app.state.orchestrator = orch
+
         if repo is not None and db_url():
             try:
                 with connect(db_url(), autocommit=True) as conn:
@@ -131,9 +214,14 @@ def create_app(
                     service.recover()
             except StorageError as exc:
                 logger.warning("Хранилище недоступно при старте (%s); демо продолжает работать", type(exc).__name__)
+        try:
+            orch.recover()
+        except StorageError as exc:
+            logger.warning("Не удалось отметить зависшие запуски при старте (%s)", type(exc).__name__)
         yield
         if service is not None:
             service.shutdown()
+        orch.shutdown()
 
     app = FastAPI(title="RunPilot", lifespan=lifespan)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -357,6 +445,103 @@ def create_app(
         except StorageError as exc:
             raise storage_unavailable() from exc
         return Response(status_code=204)
+
+    @app.post("/api/v1/runs", status_code=202)
+    def create_run(
+        body: RunRequest,
+        repo: Repository | None = Depends(get_repository),
+        orchestrator: RunOrchestrator | None = Depends(get_orchestrator),
+    ):
+        # Порядок проверок — источник, спорт, неделя, затем доступность хранилища реального источника.
+        if problem := source_problem(body.source):
+            raise problem
+        sport, week = body.sport, body.week
+        if sport is not None and sport not in SPORTS:
+            raise invalid_input(InvalidInputError("sport", sport, SPORT_MESSAGE))
+        if week is not None:
+            _require_monday(week)
+        if body.source != DEMO_SOURCE and repo is None:
+            raise storage_unavailable()
+        if orchestrator is None:
+            raise storage_unavailable()
+        # Запуск реального источника ссылается на внутренний идентификатор источника,
+        # чтобы ON DELETE CASCADE стирал его запуски, события, доказательства и оценки.
+        source_id: UUID | None = None
+        if body.source != DEMO_SOURCE:
+            try:
+                stored = repo.get_source_by_provider(body.source)
+            except StorageError as exc:
+                raise storage_unavailable() from exc
+            source_id = stored.id if stored is not None else None
+        run = orchestrator.submit(body.source, sport=sport, week=week, question=body.question, source_id=source_id)
+        return {"schema_version": "1.0", "run": run_resource(run)}
+
+    @app.get("/api/v1/runs/{run_id}")
+    def show_run(run_id: str, store: RunStore | None = Depends(get_run_store)):
+        run_uuid = _require_run_uuid(run_id)
+        if store is None:
+            raise storage_unavailable()
+        try:
+            run = store.get_run(run_uuid)
+        except StorageError as exc:
+            raise storage_unavailable() from exc
+        if run is None:
+            raise run_not_found(run_id)
+        try:
+            feedback = store.get_feedback(run_uuid)
+        except StorageError as exc:
+            raise storage_unavailable() from exc
+        return {"schema_version": "1.0", "run": run_resource(run, feedback)}
+
+    @app.post("/api/v1/runs/{run_id}/feedback")
+    async def rate_run(run_id: str, request: Request, store: RunStore | None = Depends(get_run_store)):
+        run_uuid = _require_run_uuid(run_id)
+        if store is None:
+            raise storage_unavailable()
+        try:
+            existing = store.get_run(run_uuid)
+        except StorageError as exc:
+            raise storage_unavailable() from exc
+        if existing is None:
+            raise run_not_found(run_id)
+        raw = await request.body()
+        try:
+            payload = json.loads(raw) if raw.strip() else {}
+        except ValueError:
+            payload = {}
+        helpful, reason = payload.get("helpful"), payload.get("reason")
+        if not isinstance(helpful, bool):
+            raise invalid_feedback("helpful")
+        if helpful:
+            if reason is not None:
+                raise invalid_feedback("reason")
+            validated_reason = None
+        else:
+            if reason not in FEEDBACK_REASONS:
+                raise invalid_feedback("reason")
+            validated_reason = reason
+        try:
+            feedback = store.set_feedback(run_uuid, helpful=helpful, reason=validated_reason)
+        except StorageError as exc:
+            raise storage_unavailable() from exc
+        return {"schema_version": "1.0", "feedback": feedback_resource(feedback)}
+
+    @app.get("/api/v1/runs/{run_id}/events")
+    async def run_events(run_id: str, request: Request, store: RunStore | None = Depends(get_run_store)):
+        run_uuid = _require_run_uuid(run_id)
+        if store is None:
+            raise storage_unavailable()
+        try:
+            run = store.get_run(run_uuid)
+        except StorageError as exc:
+            raise storage_unavailable() from exc
+        if run is None:
+            raise run_not_found(run_id)
+        return StreamingResponse(
+            iter_run_events(store, run_uuid, _after_seq(request), poll_interval=SSE_POLL_INTERVAL_S),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache"},
+        )
 
     # SPA fallback регистрируется после всех API-маршрутов и /legacy, поэтому
     # /api/* и /legacy имеют приоритет. Клиентский маршрут без расширения файла
