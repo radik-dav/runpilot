@@ -2,17 +2,27 @@
 
 Персональный спортивный ассистент для бегунов и велосипедистов.
 
-## Запуск из корня проекта
+## Сборка и запуск из корня проекта
 
+Клиент — статическая сборка SvelteKit (`apps/web/build/`), которую отдаёт FastAPI на `/`. Соберите клиент один раз, затем запустите сервер:
+
+    cd apps/web && npm ci
+    cd apps/web && npm run build
     uv run uvicorn apps.api.main:app --port 8765
 
 [Сравнение недель](http://127.0.0.1:8765) · [Прежний обзор недели](http://127.0.0.1:8765/legacy/) · [API](http://127.0.0.1:8765/docs)
 
-Клиент сравнивает выбранную и предыдущую неделю по `GET /api/v1/weeks`: бег — 36 км против 31 км, велосипед — 45 против 50; несколько занятий за день суммируются, пропуски отмечены отдельно от дней отдыха. Данные синтетические: учётные записи, внешние модели и ключи не нужны. Сервер слушает `127.0.0.1`, запуск — одной командой, без сборщика и npm.
+Клиент сравнивает выбранную и предыдущую неделю по `GET /api/v1/weeks` и управляет источником Garmin: бег — 36 км против 31 км, велосипед — 45 против 50; несколько занятий за день суммируются, пропуски отмечены отдельно от дней отдыха. Данные синтетические: учётные записи, внешние модели и ключи не нужны. Сервер слушает `127.0.0.1`.
+
+Режим разработки — Vite dev-сервер с прокси `/api` на FastAPI (без CORS):
+
+    cd apps/web && npm run dev
 
 Запуск с чистого окружения, не меняя `pyproject.toml` и `uv.lock`:
 
     UV_PROJECT_ENVIRONMENT=/tmp/runpilot-env uv sync --frozen
+    cd apps/web && npm ci
+    cd apps/web && npm run build
     UV_PROJECT_ENVIRONMENT=/tmp/runpilot-env uv run uvicorn apps.api.main:app --port 8765
 
 ### Режим с хранилищем и импортом (M2)
@@ -36,9 +46,10 @@
     PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s packages/storage/tests
     PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s packages/sync/tests
     PYTHONDONTWRITEBYTECODE=1 uv run python docs/contracts/verify.py
-    node --test "apps/web/tests/*.test.js"
+    cd apps/web && npm run check
+    node --test "apps/web/tests/domain/*.test.ts" "apps/web/tests/weeks/*.test.ts" "apps/web/tests/sources/*.test.ts"
 
-Сценарии браузерной проверки, режим фикстур и устройство клиента — в [apps/web/README.md](apps/web/README.md). Прежняя страница одной недели (`GET /api/week`) сохраняется до отдельного решения об её удалении.
+Сценарии браузерной проверки и устройство клиента — в [apps/web/README.md](apps/web/README.md). Прежняя страница одной недели (`GET /api/week`) сохраняется до отдельного решения об её удалении.
 
 ## Документация проекта
 

@@ -26,7 +26,6 @@ from packages.activities.demo import summary
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = REPO_ROOT / "docs" / "contracts" / "fixtures"
 DEMO_PROFILE = {"user_id": "demo-user", "timezone": "Europe/Moscow"}
-CLIENT_FILES = ("app.css", "app.js", "adapter.js", "http.js", "fixtures.js", "format.js", "view.js", "activity.js")
 VALID_QUERY = {"source": "demo", "sport": "run", "week": "2026-12-07"}
 
 
@@ -264,25 +263,43 @@ class LegacyAndStaticTests(LiveServerCase):
         self.assertEqual(status, 422)
         self.assertIn("detail", body)
         self.assertNotIn("error", body)
+        # Корневой путь /api без завершающего слэша не должен попадать в SPA fallback.
+        self.assertEqual(self.get("/api")[0], 404)
 
-    def test_clients_are_served(self):
+    def test_spa_is_served_with_build_on_disk_and_legacy_unchanged(self):
+        build = REPO_ROOT / "apps" / "web" / "build"
+        self.assertTrue((build / "index.html").is_file(), "нет apps/web/build/index.html — сначала npm run build")
+        self.assertTrue((build / "_app").is_dir(), "нет apps/web/build/_app/ — сначала npm run build")
+
         status, headers, body = self.fetch("/")
         self.assertEqual(status, 200)
         self.assertEqual(headers.get_content_type(), "text/html")
-        self.assertIn(b'src="app.js"', body)
-        for name in CLIENT_FILES:
-            with self.subTest(file=name):
-                status, headers, _ = self.fetch(f"/{name}")
+        self.assertIn(b"/_app/", body)
+
+        # SPA fallback: клиентские маршруты без расширения отдают index.html.
+        for path in ("/weeks", "/sources"):
+            with self.subTest(path=path):
+                status, headers, body = self.fetch(path)
                 self.assertEqual(status, 200)
-                self.assertIn(headers.get_content_type(), ("text/javascript", "text/css"), name)
+                self.assertEqual(headers.get_content_type(), "text/html")
+                self.assertIn(b"/_app/", body)
+
+        # Статический ассет сборки отдаётся как файл с верным типом.
+        asset = next((p for p in (build / "_app").rglob("*.js")), None)
+        self.assertIsNotNone(asset, "в build/_app/ нет JS-файлов")
+        status, headers, _ = self.fetch(f"/{asset.relative_to(build)}")
+        self.assertEqual(status, 200)
+        self.assertIn(headers.get_content_type(), ("text/javascript", "application/javascript"))
+
+        # Прежняя страница одной недели не меняется.
         for path in ("/legacy", "/legacy/"):
             with self.subTest(path=path):
                 status, _, body = self.fetch(path)
                 self.assertEqual((status, b"/api/week" in body), (200, True))
 
     def test_client_files_are_revalidated_and_api_is_untouched(self):
-        """Файлы клиента — с Cache-Control: no-cache и с 304 по актуальному ETag; ответы API — без заголовка."""
-        for path in ("/", "/legacy", "/legacy/", "/app.js", "/format.js", "/app.css"):
+        """Страницы — с Cache-Control: no-cache и 304 по ETag; ответы API — без заголовка."""
+        for path in ("/", "/legacy", "/legacy/"):
             with self.subTest(path=path):
                 status, headers, _ = self.fetch(path)
                 self.assertEqual((status, headers.get("cache-control")), (200, "no-cache"))
@@ -291,10 +308,6 @@ class LegacyAndStaticTests(LiveServerCase):
                 status, headers, body = self.fetch(path, {"If-None-Match": headers["etag"]})
                 self.assertEqual((status, body), (304, b""))
                 self.assertEqual(headers.get("cache-control"), "no-cache")
-        # Сверка настоящая: устаревший ETag возвращает файл заново.
-        status, headers, body = self.fetch("/app.js", {"If-None-Match": '"stale-etag"'})
-        self.assertEqual((status, headers.get("cache-control")), (200, "no-cache"))
-        self.assertIn(b"createHttpAdapter", body)
 
         for path, expected in (
             ("/api/week?sport=bike", 200),

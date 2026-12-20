@@ -11,7 +11,7 @@ from typing import Any, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -57,6 +57,7 @@ from packages.sync.service import SyncService
 logger = logging.getLogger("runpilot.api")
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
+BUILD_DIR = WEB_DIR / "build"
 WEEKS_PATH = "/api/v1/weeks"
 
 
@@ -72,12 +73,30 @@ class ClientFiles(StaticFiles):
         return response
 
 
-client_files = ClientFiles(directory=WEB_DIR / "weeks")
+# Сборка SvelteKit может отсутствовать до первого `npm run build`: тогда
+# статические маршруты отвечают 404, а API и демо продолжают работать.
+client_files = ClientFiles(directory=BUILD_DIR, check_dir=False)
 
 
 def client_page(path: Path, request: Request) -> Response:
     """Страница целиком — как файлы крепления: ETag, no-cache и 304 по условному запросу."""
     return client_files.file_response(path, path.stat(), request.scope)
+
+
+def spa_index(request: Request) -> Response:
+    """Собранная страница SvelteKit; 404, пока сборка не выполнена."""
+    path = BUILD_DIR / "index.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+    return client_page(path, request)
+
+
+def build_file(relative: str) -> Path | None:
+    """Файл собранной статики по относительному пути, не выходя за пределы build/."""
+    candidate = (BUILD_DIR / relative).resolve()
+    if not candidate.is_relative_to(BUILD_DIR.resolve()) or not candidate.is_file():
+        return None
+    return candidate
 
 
 def utc_now() -> datetime:
@@ -135,7 +154,7 @@ def create_app(
 
     @app.get("/", include_in_schema=False)
     def client(request: Request):
-        return client_page(WEB_DIR / "weeks" / "index.html", request)
+        return spa_index(request)
 
     @app.get("/legacy", include_in_schema=False)
     @app.get("/legacy/", include_in_schema=False)
@@ -339,8 +358,19 @@ def create_app(
             raise storage_unavailable() from exc
         return Response(status_code=204)
 
-    # Крепление в корне перехватывает любой адрес, поэтому оно всегда последнее.
-    app.mount("/", client_files, name="weeks")
+    # SPA fallback регистрируется после всех API-маршрутов и /legacy, поэтому
+    # /api/* и /legacy имеют приоритет. Клиентский маршрут без расширения файла
+    # отдаёт index.html, файлы собранной статики (_app/…) — как есть.
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str, request: Request):
+        if path == "api" or path.startswith(("api/", "legacy")):
+            raise HTTPException(status_code=404)
+        if Path(path).suffix:
+            candidate = build_file(path)
+            if candidate is None:
+                raise HTTPException(status_code=404)
+            return client_page(candidate, request)
+        return spa_index(request)
     return app
 
 
