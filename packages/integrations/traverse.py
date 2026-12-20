@@ -7,15 +7,35 @@ from .models import (
     MAX_LIMIT,
     MAX_PAGES,
     MIN_LIMIT,
+    SOURCE_ERROR_CATEGORIES,
     Diagnostic,
+    NormalizedActivity,
+    PageBatch,
     PageCall,
+    SourceErrorCategory,
     TraversalResult,
 )
 from .normalize import extract_external_id, normalize_activity
+from .stdio import McpProtocolError, McpTimeoutError, McpToolError
 
 
 class ActivitiesPageSource(Protocol):
     def get_activities(self, start: int, limit: int) -> Sequence[Mapping[str, Any]]: ...
+
+
+class PageHandler(Protocol):
+    def __call__(self, batch: PageBatch) -> None: ...
+
+
+def source_error_category(error: BaseException) -> SourceErrorCategory:
+    if isinstance(error, McpToolError):
+        category = error.category
+        return category if category in SOURCE_ERROR_CATEGORIES else "tool_error"
+    if isinstance(error, McpTimeoutError):
+        return "timeout"
+    if isinstance(error, McpProtocolError):
+        return "protocol_error"
+    return "source_error"
 
 
 def traverse_activities(
@@ -24,6 +44,7 @@ def traverse_activities(
     start: int = DEFAULT_START,
     limit: int = DEFAULT_LIMIT,
     max_pages: int = MAX_PAGES,
+    on_page: PageHandler | None = None,
 ) -> TraversalResult:
     if isinstance(start, bool) or not isinstance(start, int) or start < 0:
         raise ValueError("start должен быть неотрицательным целым")
@@ -39,7 +60,7 @@ def traverse_activities(
     for page in range(1, max_pages + 1):
         try:
             raw_items = list(source.get_activities(start=offset, limit=limit))
-        except Exception:
+        except Exception as exc:
             result.diagnostics.append(
                 Diagnostic(
                     code="SOURCE_ERROR",
@@ -48,6 +69,7 @@ def traverse_activities(
                     page=page,
                     start=offset,
                     limit=limit,
+                    category=source_error_category(exc),
                 )
             )
             result.partial = True
@@ -80,13 +102,16 @@ def traverse_activities(
                 )
             )
             result.partial = True
+            result.coverage_confirmed = False
             break
 
+        first_page_diagnostic = len(result.diagnostics)
         prior_seen = seen_ids
         seen_ids = seen_ids | page_ids
         overlapped_ids = page_ids & prior_seen
         if overlapped_ids:
             result.partial = True
+            result.coverage_confirmed = False
             result.diagnostics.append(
                 Diagnostic(
                     code="OVERLAPPING_PAGE",
@@ -100,6 +125,11 @@ def traverse_activities(
                 )
             )
 
+        page_activities: list[NormalizedActivity] = []
+        page_duplicates = 0
+        page_skipped = 0
+        page_ids_seen: set[str] = set()
+
         for item in raw_items:
             if not isinstance(item, Mapping):
                 result.diagnostics.append(
@@ -111,22 +141,48 @@ def traverse_activities(
                     )
                 )
                 result.partial = True
+                result.coverage_confirmed = False
+                page_skipped += 1
                 continue
 
             external_id = extract_external_id(item)
-            if external_id is not None and external_id in prior_seen:
+            if external_id is not None and (external_id in prior_seen or external_id in page_ids_seen):
                 result.duplicates_skipped += 1
+                page_duplicates += 1
                 continue
+            if external_id is not None:
+                page_ids_seen.add(external_id)
 
             outcome = normalize_activity(item, page=page)
             result.diagnostics.extend(outcome.diagnostics)
             if outcome.partial:
                 result.partial = True
-            if outcome.activity is not None:
+            if outcome.activity is None:
+                result.coverage_confirmed = False
+                page_skipped += 1
+            else:
                 result.activities.append(outcome.activity)
+                page_activities.append(outcome.activity)
 
         offset += received
         result.next_offset = offset
+
+        if on_page is not None:
+            on_page(
+                PageBatch(
+                    page=page,
+                    start=offset - received,
+                    limit=limit,
+                    received=received,
+                    activities=tuple(page_activities),
+                    duplicates_skipped=page_duplicates,
+                    records_skipped=page_skipped,
+                    diagnostics=tuple(result.diagnostics[first_page_diagnostic:]),
+                    records_received=result.records_received,
+                    next_offset=offset,
+                    overlap_skipped=len(overlapped_ids),
+                )
+            )
     else:
         result.diagnostics.append(
             Diagnostic(

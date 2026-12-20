@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "id": "source-error-409-source-disconnected",
+    "title": "409: запуск чтения по отключённому источнику",
+    "synthetic": true,
+    "prd": [
+      "P6"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/sources/garmin/sync"
+  },
+  "expected": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "source_disconnected",
+        "message": "Источник отключён: чтение не запускается. Для повторного подключения удалите источник и запустите чтение заново",
+        "details": {
+          "source": "garmin"
+        }
+      }
+    }
+  },
+  "notes": "Импорт не создаётся, состояние источника и его история не меняются. Проверка состояния предшествует проверке коннектора."
+}

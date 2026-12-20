@@ -1,6 +1,6 @@
 # Модель данных RunPilot
 
-Проект PostgreSQL для MVP. Миграции ещё не созданы. Демо хранится отдельно в коде. Все идентификаторы сущностей — UUID, все моменты времени — timestamptz, календарные дни — date. Каждая зависимая таблица содержит user_id. Для родительских записей задать UNIQUE(user_id, id), для ссылок использовать составные внешние ключи с user_id.
+Проект PostgreSQL для MVP. В M2 созданы миграции `migrations/0001_users.sql` … `0005_sync_in_page_duplicates.sql` и раннер `python -m packages.storage.migrate` (таблица `schema_migrations`, каждый файл в одной транзакции). Демо хранится отдельно в коде и в базу не попадает. Все идентификаторы сущностей — UUID, все моменты времени — timestamptz, календарные дни — date. Каждая зависимая таблица содержит user_id. Для родительских записей задано UNIQUE(user_id, id), для ссылок используются составные внешние ключи с user_id.
 
 ~~~mermaid
 erDiagram
@@ -20,9 +20,9 @@ erDiagram
 | Таблица | Поля помимо владельца и ключа | Ограничения |
 |---|---|---|
 | users | timezone text, locale text, created_at | Валидная зона IANA. id — ключ владельца |
-| sources | provider text, account_ref text, state text, last_success_at nullable | UNIQUE(user_id, provider, account_ref). account_ref — непрозрачный локальный идентификатор |
-| syncs | source_id, started_at, finished_at, state, offset_count int, covered_from, covered_until, error_code | Один running на источник через частичный уникальный индекс. Неизвестные границы допускают NULL |
-| activities | source_id, external_id text, started_at, sport text, distance_m numeric(12,2), duration_s numeric(12,2), updated_at | UNIQUE(source_id, external_id). Метрики допускают NULL, значения неотрицательны |
+| sources | provider text, account_ref text, state text, last_success_at nullable, created_at | UNIQUE(user_id, provider, account_ref). account_ref — непрозрачный локальный идентификатор (`local` до проверки реального коннектора) |
+| syncs | source_id, started_at, finished_at, state, offset_count int, records_received int, records_saved int, duplicates_skipped int, in_page_duplicates int, records_skipped int, covered_from, covered_until, coverage_confirmed boolean, error_code, diagnostics jsonb | Один running на источник через частичный уникальный индекс `syncs_one_running_idx`. Неизвестные границы допускают NULL. `duplicates_skipped` — повторы и пересечения страниц, `in_page_duplicates` — дубли внутри страницы (не отменяют покрытие). `diagnostics` — обезличенный массив `{code, page, count}` |
+| activities | source_id, external_id text, started_at, sport text, distance_m numeric(12,2), duration_s numeric(12,2), created_at, updated_at | UNIQUE(source_id, external_id). Метрики допускают NULL, значения неотрицательны. При повторной записи сохраняются `id` и `created_at` |
 | runs | source_id, week_start, timezone, sport, state, snapshot jsonb, result jsonb, model, prompt_version, created_at, finished_at | snapshot содержит версию схемы и вычисленные факты. result допускает NULL |
 | run_events | run_id, seq int, kind, payload jsonb, created_at | PK(run_id, seq). Только разрешённые поля статуса |
 | evidence | run_id, activity_id, fact_key text | PK(run_id, activity_id, fact_key). Источник занятия совпадает с источником запуска |

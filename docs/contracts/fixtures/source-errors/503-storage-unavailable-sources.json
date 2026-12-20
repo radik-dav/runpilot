@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "id": "source-error-503-storage-unavailable-sources",
+    "title": "503: хранилище недоступно, список источников",
+    "synthetic": true,
+    "prd": [
+      "P5"
+    ],
+    "consumers": [
+      "RP-11",
+      "RP-12"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/sources",
+    "query": {}
+  },
+  "expected": {
+    "status": 503,
+    "body": {
+      "error": {
+        "code": "storage_unavailable",
+        "message": "Хранилище истории недоступно",
+        "details": {
+          "retryable": true
+        }
+      }
+    }
+  },
+  "notes": "Список источников хранится в базе, поэтому без неё отвечают все маршруты управления источником и импортами. Демо от хранилища не зависит."
+}
