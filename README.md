@@ -58,4 +58,4 @@
 3. [Модель данных и правила расчётов](docs/data-model.md)
 4. [Спецификации агентов и оценка качества](docs/agents.md)
 5. [Дорожная карта и задачи для BB](docs/roadmap.md)
-6. [OpenSpec: актуальные спецификации](openspec/specs/) и [изменения](openspec/changes/)
+6. [Конституция Spec Kit](.specify/memory/constitution.md) и артефакты крупных фич `specs/<NNN>-<slug>/`; [OpenSpec-архив](openspec/) до миграции
