@@ -29,7 +29,15 @@ SOURCE_STATES = ("active", "disconnected")
 SOURCE_FAILURE_CODES = ("auth_error", "rate_limited", "invalid_limit", "tool_error", "timeout", "protocol_error", "source_error")
 INTERRUPTION_CODES = ("source_disconnected", "process_restarted")
 # Диагностики в порядке следования внутри одной страницы.
-DIAGNOSTIC_CODES = ("page_repeated", "page_overlap", "duplicate_record", "invalid_record", "invalid_metric", "page_limit_reached")
+DIAGNOSTIC_CODES = (
+    "page_repeated",
+    "page_overlap",
+    "duplicate_record",
+    "invalid_record",
+    "local_time_assumed",
+    "invalid_metric",
+    "page_limit_reached",
+)
 # Повтор или пересечение страниц и пропуск из-за времени или идентификатора отменяют подтверждение покрытия.
 COVERAGE_BREAKING_CODES = ("page_repeated", "page_overlap", "invalid_record")
 DUPLICATE_DIAGNOSTICS = ("page_repeated", "page_overlap", "duplicate_record")
@@ -538,14 +546,23 @@ def simulate_sync(scenario: dict) -> dict:
             diagnostics.append({"code": "page_repeated", "page": number, "count": size})
             broken, state = True, "partial"
             continue
-        counts = {code: page.get(key, 0) for key, code in (("overlap", "page_overlap"), ("duplicate", "duplicate_record"), ("invalid", "invalid_record"), ("invalid_metric", "invalid_metric"))}
+        counts = {
+            code: page.get(key, 0)
+            for key, code in (
+                ("overlap", "page_overlap"),
+                ("duplicate", "duplicate_record"),
+                ("invalid", "invalid_record"),
+                ("local_time", "local_time_assumed"),
+                ("invalid_metric", "invalid_metric"),
+            )
+        }
         skipped = counts["page_overlap"] + counts["duplicate_record"] + counts["invalid_record"]
         assert skipped <= size and (size > 0 or not any(counts.values())), f"страница {number}: аномалий больше, чем записей"
         duplicates += counts["page_overlap"] + counts["duplicate_record"]
         invalid += counts["invalid_record"]
         saved += size - skipped
         broken = broken or bool(counts["page_overlap"] or counts["invalid_record"])
-        diagnostics.extend({"code": code, "page": number, "count": counts[code]} for code in DIAGNOSTIC_CODES[1:5] if counts[code])
+        diagnostics.extend({"code": code, "page": number, "count": counts[code]} for code in DIAGNOSTIC_CODES[1:6] if counts[code])
 
     empty_pages = [page for page in pages if page.get("size") == 0]
     assert len(empty_pages) <= 1 and (not empty_pages or pages[-1] is empty_pages[0]), "пустая страница может быть только последней"

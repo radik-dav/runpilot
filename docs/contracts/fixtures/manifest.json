@@ -36,6 +36,7 @@
     "docs/contracts/fixtures/syncs/sync-partial-skipped-records.json",
     "docs/contracts/fixtures/syncs/sync-partial-repeated-page.json",
     "docs/contracts/fixtures/syncs/sync-partial-overlapping-page.json",
+    "docs/contracts/fixtures/syncs/sync-partial-local-time.json",
     "docs/contracts/fixtures/syncs/sync-failed-timeout.json",
     "docs/contracts/fixtures/syncs/sync-failed-auth.json",
     "docs/contracts/fixtures/syncs/sync-interrupted-disconnected.json",

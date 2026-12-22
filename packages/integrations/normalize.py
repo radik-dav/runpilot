@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .models import Diagnostic, NormalizationOutcome, NormalizedActivity, Sport
 
@@ -82,12 +83,30 @@ def normalize_sport(raw: Mapping[str, Any]) -> Sport:
     return "other"
 
 
-def parse_started_at_utc(raw: Mapping[str, Any]) -> datetime:
+def _parse_started_at_utc(
+    raw: Mapping[str, Any], fallback_timezone: str | None
+) -> tuple[datetime, bool]:
+    """Возвращает время старта в UTC и признак того, что применена зона профиля."""
     value = _field(raw, "startTimeGmt", "start_time_gmt")
     if value is None or (isinstance(value, str) and not value.strip()):
-        raise MissingUtcTimeError(
-            "Нет startTimeGmt: местное время без надёжной зоны не преобразуется в UTC"
-        )
+        if fallback_timezone is None:
+            raise MissingUtcTimeError(
+                "Нет startTimeGmt: местное время без надёжной зоны не преобразуется в UTC"
+            )
+        local_value = _field(raw, "startTimeLocal", "start_time_local")
+        if not isinstance(local_value, str) or not local_value.strip():
+            raise MissingUtcTimeError("Нет ни startTimeGmt, ни пригодного startTimeLocal")
+        try:
+            zone = ZoneInfo(fallback_timezone)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise InvalidUtcTimeError(f"Неизвестная зона профиля {fallback_timezone!r}") from exc
+        try:
+            local_parsed = datetime.fromisoformat(local_value.strip())
+        except ValueError as exc:
+            raise InvalidUtcTimeError("startTimeLocal не является корректным ISO 8601") from exc
+        if local_parsed.tzinfo is not None:
+            return local_parsed.astimezone(timezone.utc), False
+        return local_parsed.replace(tzinfo=zone).astimezone(timezone.utc), True
     if not isinstance(value, str):
         raise InvalidUtcTimeError("startTimeGmt должен быть строкой ISO 8601")
     text = value.strip()
@@ -100,8 +119,12 @@ def parse_started_at_utc(raw: Mapping[str, Any]) -> datetime:
     except ValueError as exc:
         raise InvalidUtcTimeError("startTimeGmt не является корректным ISO 8601") from exc
     if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        return parsed.replace(tzinfo=timezone.utc), False
+    return parsed.astimezone(timezone.utc), False
+
+
+def parse_started_at_utc(raw: Mapping[str, Any], *, fallback_timezone: str | None = None) -> datetime:
+    return _parse_started_at_utc(raw, fallback_timezone)[0]
 
 
 def _normalize_metric(value: Any) -> tuple[Decimal | None, bool]:
@@ -121,7 +144,12 @@ def _normalize_metric(value: Any) -> tuple[Decimal | None, bool]:
     return quantized, False
 
 
-def normalize_activity(raw: Mapping[str, Any], *, page: int | None = None) -> NormalizationOutcome:
+def normalize_activity(
+    raw: Mapping[str, Any],
+    *,
+    page: int | None = None,
+    fallback_timezone: str | None = None,
+) -> NormalizationOutcome:
     external_id = extract_external_id(raw)
     if external_id is None:
         return NormalizationOutcome(
@@ -139,7 +167,7 @@ def normalize_activity(raw: Mapping[str, Any], *, page: int | None = None) -> No
         )
 
     try:
-        started_at = parse_started_at_utc(raw)
+        started_at, assumed_local = _parse_started_at_utc(raw, fallback_timezone)
     except MissingUtcTimeError as exc:
         return NormalizationOutcome(
             activity=None,
@@ -172,6 +200,20 @@ def normalize_activity(raw: Mapping[str, Any], *, page: int | None = None) -> No
         )
 
     diagnostics: list[Diagnostic] = []
+    if assumed_local:
+        diagnostics.append(
+            Diagnostic(
+                code="LOCAL_TIME_ASSUMED",
+                message=(
+                    f"startTimeGmt отсутствует: startTimeLocal интерпретировано "
+                    f"в зоне профиля {fallback_timezone}"
+                ),
+                severity="warning",
+                page=page,
+                external_id=external_id,
+                field="startTimeLocal",
+            )
+        )
     distance_m, invalid_distance = _normalize_metric(_field(raw, "distance", "distance"))
     duration_s, invalid_duration = _normalize_metric(_field(raw, "duration", "duration"))
     if invalid_distance:

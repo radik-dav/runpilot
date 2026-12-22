@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "id": "sync-partial-local-time",
+    "title": "Импорт неполный: startTimeLocal интерпретировано в зоне профиля",
+    "synthetic": true,
+    "prd": [
+      "P2",
+      "P5"
+    ],
+    "consumers": [
+      "RP-10",
+      "RP-11",
+      "RP-12"
+    ],
+    "description": "Источник не вернул startTimeGmt: местное время сохранено по зоне профиля Europe/Moscow. Покрытие подтверждено, а неполнота видна по диагностике local_time_assumed."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/syncs/00000000-0000-4000-8000-00000000000c"
+  },
+  "scenario": {
+    "id": "00000000-0000-4000-8000-00000000000c",
+    "source": "garmin",
+    "started_at": "2026-12-20T08:00:00Z",
+    "finished_at": "2026-12-20T08:00:03Z",
+    "oldest_activity_at": "2026-01-05T06:00:00Z",
+    "pages": [
+      {
+        "size": 20,
+        "local_time": 20
+      },
+      {
+        "size": 0
+      }
+    ]
+  },
+  "expected": {
+    "status": 200,
+    "body": {
+      "schema_version": "1.0",
+      "sync": {
+        "id": "00000000-0000-4000-8000-00000000000c",
+        "source": "garmin",
+        "state": "partial",
+        "started_at": "2026-12-20T08:00:00Z",
+        "finished_at": "2026-12-20T08:00:03Z",
+        "offset": 20,
+        "received": 20,
+        "saved": 20,
+        "skipped_duplicate": 0,
+        "skipped_invalid": 0,
+        "coverage": {
+          "from": "2026-01-05T06:00:00Z",
+          "until": "2026-12-20T08:00:00Z"
+        },
+        "error_code": null,
+        "diagnostics": [
+          {
+            "code": "local_time_assumed",
+            "page": 1,
+            "count": 20
+          }
+        ]
+      }
+    }
+  },
+  "notes": "Записи сохранены: диагностика local_time_assumed не отменяет покрытие, но делает импорт partial."
+}

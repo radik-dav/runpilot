@@ -9,6 +9,7 @@ DIAGNOSTIC_ORDER = (
     "page_overlap",
     "duplicate_record",
     "invalid_record",
+    "local_time_assumed",
     "invalid_metric",
     "page_limit_reached",
 )
@@ -19,6 +20,7 @@ _PAGE_CODES = {
     "INVALID_ACTIVITY_ID": "invalid_record",
     "MISSING_UTC_TIME": "invalid_record",
     "INVALID_UTC_TIME": "invalid_record",
+    "LOCAL_TIME_ASSUMED": "local_time_assumed",
     "INVALID_METRIC": "invalid_metric",
 }
 
@@ -33,14 +35,19 @@ def page_diagnostics(batch: PageBatch) -> list[dict]:
         counts["duplicate_record"] = in_page
 
     invalid_metric_ids: set[str | None] = set()
+    local_time_ids: set[str | None] = set()
     for diagnostic in batch.diagnostics:
         code = _PAGE_CODES.get(diagnostic.code)
         if code is None or code in ("page_overlap", "duplicate_record"):
             continue
         if code == "invalid_metric":
             invalid_metric_ids.add(diagnostic.external_id)
+        elif code == "local_time_assumed":
+            local_time_ids.add(diagnostic.external_id)
         else:
             counts[code] = counts.get(code, 0) + 1
+    if local_time_ids:
+        counts["local_time_assumed"] = len(local_time_ids)
     if invalid_metric_ids:
         counts["invalid_metric"] = len(invalid_metric_ids)
 

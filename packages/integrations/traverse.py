@@ -45,6 +45,7 @@ def traverse_activities(
     limit: int = DEFAULT_LIMIT,
     max_pages: int = MAX_PAGES,
     on_page: PageHandler | None = None,
+    fallback_timezone: str | None = None,
 ) -> TraversalResult:
     if isinstance(start, bool) or not isinstance(start, int) or start < 0:
         raise ValueError("start должен быть неотрицательным целым")
@@ -153,7 +154,7 @@ def traverse_activities(
             if external_id is not None:
                 page_ids_seen.add(external_id)
 
-            outcome = normalize_activity(item, page=page)
+            outcome = normalize_activity(item, page=page, fallback_timezone=fallback_timezone)
             result.diagnostics.extend(outcome.diagnostics)
             if outcome.partial:
                 result.partial = True

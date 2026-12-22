@@ -34,11 +34,11 @@ export RUNPILOT_GARMIN_MCP_COMMAND="uv run python -m packages.integrations.synth
 | Условие завершения | `state` | `error_code` |
 |---|---|---|
 | Пустая последняя страница без диагностик | `complete` | `null` |
-| Лимит 20 страниц, повтор или пересечение страниц, пропуск записи, недопустимая метрика | `partial` | `null` |
+| Лимит 20 страниц, повтор или пересечение страниц, пропуск записи, резерв времени по зоне профиля (`local_time_assumed`), недопустимая метрика | `partial` | `null` |
 | Сбой коннектора или источника (`SOURCE_ERROR`) | `failed` | Категория: `auth_error`, `rate_limited`, `invalid_limit`, `tool_error`, `timeout`, `protocol_error`, `source_error` |
 | Отключение или перезапуск процесса | `interrupted` | `source_disconnected` или `process_restarted` |
 
-Диагностики сохраняются в формате контракта `{code, page, count}` в порядке `page_repeated`, `page_overlap`, `duplicate_record`, `invalid_record`, `invalid_metric`, `page_limit_reached` — без текста ошибок провайдера. Повторённая страница не передаётся обработчику `on_page`, поэтому её записи дополнительно учитываются в `received` и `skipped_duplicate` перед завершением.
+Диагностики сохраняются в формате контракта `{code, page, count}` в порядке `page_repeated`, `page_overlap`, `duplicate_record`, `invalid_record`, `local_time_assumed`, `invalid_metric`, `page_limit_reached` — без текста ошибок провайдера. Повторённая страница не передаётся обработчику `on_page`, поэтому её записи дополнительно учитываются в `received` и `skipped_duplicate` перед завершением. При пустом `startTimeGmt` обход получает зону профиля `RUNPILOT_TIMEZONE` и сохраняет занятие с диагностикой `local_time_assumed`; покрытие при этом подтверждается.
 
 Покрытие `[covered_from, started_at)` подтверждается, если страницы шли подряд без повторов и пересечений и ни одна запись не пропущена из-за времени или идентификатора. Лимит страниц, сбой после чистых страниц и дубль внутри одной страницы (`in_page_duplicates`, миграция `0005`) подтверждение сохраняют. Время `last_success_at` источника меняется только после `complete` и `partial`.
 
