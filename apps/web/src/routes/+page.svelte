@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RulesPanel from '../lib/components/rules/RulesPanel.svelte';
 	import { page } from '$app/state';
 	import SourceSwitcher from '../lib/components/sources/SourceSwitcher.svelte';
 	import SourcePanel from '../lib/components/sources/SourcePanel.svelte';
@@ -28,6 +29,7 @@
 <div class="wrap">
 	<header class="top">
 		<strong class="brand">RunPilot</strong>
+		<a class="rules-link" href="#rules">Регламенты стартов</a>
 		<SourceSwitcher {store} />
 	</header>
 
@@ -38,6 +40,7 @@
 		reloadToken={weeksVersion}
 		onResetSource={() => store.select('demo')}
 	/>
+	<RulesPanel />
 </div>
 
 <style>
@@ -61,6 +64,12 @@
 		gap: 8px 16px;
 		border-bottom: 1px solid var(--line);
 		padding-bottom: 12px;
+	}
+
+	.rules-link {
+		color: var(--ink-2);
+		font-size: .875rem;
+		text-underline-offset: .2em;
 	}
 
 	.brand {

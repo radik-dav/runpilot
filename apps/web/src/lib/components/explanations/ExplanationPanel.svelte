@@ -254,7 +254,7 @@
 						<div class="facts__row">
 							<dt class="facts__term">{entry.label}</dt>
 							<dd class="facts__value">
-								{entry.text}
+								<span class="facts__number">{entry.text}</span>
 								{#if entry.evidence.length > 0}
 									<span class="facts__links">
 										{#each entry.evidence as activityId, index}
@@ -342,7 +342,13 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 8px 16px;
+		gap: 12px 16px;
+	}
+
+	.explanation__head .btn {
+		padding-block: 10px;
+		justify-content: center;
+		text-align: center;
 	}
 
 	.explanation__hint {
@@ -503,14 +509,32 @@
 	.facts__links {
 		display: inline-flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 6px 8px;
+	}
+
+	@media (min-width: 720px) {
+		.facts__term {
+			padding-top: 6px;
+		}
+
+		.facts__value {
+			display: grid;
+			grid-template-columns: 5.5rem minmax(0, 1fr);
+			align-items: start;
+			min-height: 32px;
+		}
+
+		.facts__number {
+			padding-top: 5px;
+		}
 	}
 
 	.fact-link {
-		padding: 0;
-		border: 0;
-		border-bottom: 1px solid var(--accent);
-		background: none;
+		min-height: 32px;
+		padding: 4px 8px;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		background: transparent;
 		color: var(--accent);
 		font: inherit;
 		font-size: 13px;
@@ -518,7 +542,7 @@
 	}
 
 	.fact-link:hover {
-		border-bottom-color: var(--ink);
+		border-color: var(--accent);
 		color: var(--ink);
 	}
 
@@ -550,6 +574,7 @@
 
 	.reasons legend {
 		padding: 0;
+		margin-bottom: 8px;
 		color: var(--ink-2);
 		font-size: 14px;
 	}

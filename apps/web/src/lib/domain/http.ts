@@ -3,6 +3,7 @@
 import { SourceError, delayFor, parseDelaySpec, type DelaySpec } from './errors.ts';
 import type {
 	ActivityCard,
+	CalendarResponse,
 	FeedbackResponse,
 	RunResponse,
 	SourceResponse,
@@ -25,6 +26,7 @@ export interface WeeksQuery {
 }
 
 export interface HttpClient {
+	loadCalendar(source: string): Promise<CalendarResponse>;
 	loadWeeks(query: WeeksQuery): Promise<WeeksResponse>;
 	loadActivity(url: string): Promise<ActivityCard>;
 	listSources(): Promise<SourcesResponse>;
@@ -40,6 +42,9 @@ export interface HttpClient {
 
 export function createHttpClient({ delay = parseDelaySpec('') }: { delay?: DelaySpec } = {}): HttpClient {
 	return {
+		loadCalendar(source) {
+			return request<CalendarResponse>(`/api/v1/calendar?${new URLSearchParams({ source })}`);
+		},
 		async loadWeeks(query) {
 			await sleep(delayFor(delay, query));
 			return request<WeeksResponse>(`${WEEKS_URL}?${new URLSearchParams(Object.entries(query))}`);

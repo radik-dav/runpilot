@@ -8,8 +8,8 @@
 
 Клиент — статическая сборка SvelteKit (`apps/web/build/`), которую отдаёт FastAPI на `/`. Соберите клиент один раз, затем запустите сервер:
 
-    cd apps/web && npm ci
-    cd apps/web && npm run build
+    (cd apps/web && npm ci)
+    (cd apps/web && npm run build)
     uv run uvicorn apps.api.main:app --port 8765
 
 [Сравнение недель](http://127.0.0.1:8765) · [Прежний обзор недели](http://127.0.0.1:8765/legacy/) · [API](http://127.0.0.1:8765/docs)
@@ -23,9 +23,26 @@
 Запуск с чистого окружения, не меняя `pyproject.toml` и `uv.lock`:
 
     UV_PROJECT_ENVIRONMENT=/tmp/runpilot-env uv sync --frozen
-    cd apps/web && npm ci
-    cd apps/web && npm run build
+    (cd apps/web && npm ci)
+    (cd apps/web && npm run build)
     UV_PROJECT_ENVIRONMENT=/tmp/runpilot-env uv run uvicorn apps.api.main:app --port 8765
+
+### RAG по регламентам соревнований (M6)
+
+Откройте [«Вопросы по регламенту»](http://127.0.0.1:8765/#rules). Выберите «Речной круг», нажмите «Номер и документы», задайте вопрос и откройте ссылку на пункт. Замените дату на 30 сентября 2026 года, чтобы увидеть срок из первой редакции. Пример «Парковка» показывает отказ при отсутствии данных.
+
+По умолчанию доступен офлайн-поиск с выдержками. Для полноценной демонстрации установите Ollama, скачайте модели один раз и запустите локальный сервер модели. Сборка клиента использует те же команды, что выше.
+
+    ollama pull nomic-embed-text
+    ollama pull gemma4:12b
+    RUNPILOT_RAG_LOCAL=1 uv run uvicorn apps.api.main:app --port 8765
+
+После установки инференс работает через loopback без ключей. Корпус синтетический, после редактирования corpus.json перезапустите сервер. Gemma отбирает и упорядочивает выдержки без свободной генерации дат и правил.
+
+    uv run python -m evals.rules
+    uv run python -m evals.rules --local
+
+[Архитектура и ограничения приёмки M6](specs/002-race-rag/review.md).
 
 ### Режим с хранилищем и импортом (M2)
 
@@ -48,7 +65,7 @@
     PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s packages/storage/tests
     PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s packages/sync/tests
     PYTHONDONTWRITEBYTECODE=1 uv run python docs/contracts/verify.py
-    cd apps/web && npm run check
+    (cd apps/web && npm run check)
     node --test "apps/web/tests/domain/*.test.ts" "apps/web/tests/weeks/*.test.ts" "apps/web/tests/sources/*.test.ts" "apps/web/tests/explanations/*.test.ts"
 
 Сценарии браузерной проверки и устройство клиента — в [apps/web/README.md](apps/web/README.md). Прежняя страница одной недели (`GET /api/week`) сохраняется до отдельного решения об её удалении.

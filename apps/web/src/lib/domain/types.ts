@@ -83,6 +83,12 @@ export interface WeeksResponse {
 // --- M2: источники и импорты (docs/contracts/sources.md) ---
 
 export type SourceState = 'active' | 'disconnected';
+export interface CalendarResponse {
+	source: string;
+	timezone: string;
+	as_of: string;
+	weeks: string[];
+}
 export type SyncState = 'running' | 'complete' | 'partial' | 'failed' | 'interrupted';
 
 export type SyncErrorCode =
@@ -102,6 +108,7 @@ export type DiagnosticCode =
 	| 'page_overlap'
 	| 'duplicate_record'
 	| 'invalid_record'
+	| 'local_time_assumed'
 	| 'invalid_metric';
 
 /** Коды единого конверта ошибки (weeks.md, раздел 4; sources.md, раздел 6). */
