@@ -18,6 +18,13 @@ async function withFetch(t: { after: (fn: () => void) => void }, respond: (url: 
 	return calls;
 }
 
+test('календарь запрашивается для выбранного источника', async t => {
+	const body = { source: 'garmin', timezone: 'Europe/Moscow', as_of: '2026-12-27T00:00:00Z', weeks: ['2026-12-14'] };
+	const calls = await withFetch(t, () => jsonResponse(200, body));
+	assert.deepEqual(await createHttpClient().loadCalendar('garmin'), body);
+	assert.deepEqual(calls, [{ url: '/api/v1/calendar?source=garmin', options: { cache: 'no-store' } }]);
+});
+
 test('loadWeeks запрашивает /api/v1/weeks с параметрами и отдаёт тело ответа 200', async t => {
 	const body = weekFixture('run-growth').expected.body;
 	const calls = await withFetch(t, () => jsonResponse(200, body));

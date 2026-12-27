@@ -2,7 +2,7 @@
 	import { formatDateTime } from '../../domain/format.ts';
 	import type { CoverageInterval, SourceResource, SyncResource } from '../../domain/types.ts';
 	import type { SourceStore } from '../../stores/sources.svelte.ts';
-	import { diagnosticText, syncFailureText, syncStateTitle } from '../../stores/source-model.ts';
+	import { diagnosticReasons, syncFailureText, syncStateTitle } from '../../stores/source-model.ts';
 	import DeleteSourceDialog from './DeleteSourceDialog.svelte';
 
 	let {
@@ -49,7 +49,7 @@
 	function syncSummary(sync: SyncResource): string {
 		const parts = [syncStateTitle(sync.state), syncFailureText(sync.error_code)].filter(Boolean);
 		if (sync.state === 'partial' && sync.diagnostics.length > 0) {
-			parts.push(`Причины: ${sync.diagnostics.map(item => diagnosticText(item.code)).join('; ')}`);
+			parts.push(`Причины: ${diagnosticReasons(sync.diagnostics.map(item => item.code))}`);
 		}
 		return parts.join('. ');
 	}

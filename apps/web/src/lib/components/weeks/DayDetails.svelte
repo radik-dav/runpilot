@@ -93,11 +93,16 @@
 
 	.day-side__title {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 8px;
 		margin: 0;
 		font-size: 15px;
 		font-weight: 650;
+	}
+
+	.day-side__title .swatch {
+		flex: none;
+		margin-top: 4px;
 	}
 
 	.day-side__summary {

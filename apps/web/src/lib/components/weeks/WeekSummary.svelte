@@ -127,6 +127,22 @@
 		font-size: 14px;
 	}
 
+	@media (max-width: 360px) {
+		.tile {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: "text" "value" "note";
+			row-gap: 6px;
+		}
+
+		.tile__value {
+			text-align: left;
+		}
+
+		.tile__note {
+			margin-top: 0;
+		}
+	}
+
 	@media (min-width: 720px) {
 		.tiles {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -135,6 +151,8 @@
 		.tile {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas: "text" "value" "note";
+			grid-template-rows: minmax(4.5rem, auto) auto 1fr;
+			align-items: start;
 			row-gap: 8px;
 			padding: 16px 18px;
 		}

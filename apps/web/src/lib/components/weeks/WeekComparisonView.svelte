@@ -90,6 +90,7 @@
 	const loader = (query: { source: string; sport: string; week: string }) => client.loadWeeks(query);
 	let controller: Controller | undefined = undefined;
 	let controllerToken = 0;
+	let weekExplicit = initialWeek !== null;
 
 	function applySnapshot(snap: ViewSnapshot): void {
 		sport = snap.sport;
@@ -109,8 +110,8 @@
 		const token = ++controllerToken;
 		const next = createController(
 			source,
-			{ sport: seed?.sport ?? initialSport, week: seed?.week ?? initialWeek },
-			{ load: loader },
+			{ sport: seed?.sport ?? initialSport, week: weekExplicit ? (seed?.week ?? initialWeek) : null },
+			{ load: loader, calendar: (currentSource) => client.loadCalendar(currentSource) },
 			(snap) => {
 				if (token === controllerToken) applySnapshot(snap);
 			},
@@ -189,6 +190,7 @@
 
 	function onWeekChange(event: Event): void {
 		const value = (event.currentTarget as HTMLSelectElement).value;
+		weekExplicit = Boolean(value);
 		void controller?.select({ week: value || null }, true);
 	}
 
@@ -335,6 +337,12 @@
 		margin-bottom: 16px;
 	}
 
+	@media (min-width: 720px) {
+		.controls {
+			align-items: end;
+		}
+	}
+
 	.sport {
 		display: flex;
 		flex-wrap: wrap;
@@ -350,6 +358,10 @@
 		padding: 0;
 		color: var(--ink-2);
 		font-size: 14px;
+	}
+
+	.sport legend {
+		margin-bottom: 8px;
 	}
 
 	.pill {

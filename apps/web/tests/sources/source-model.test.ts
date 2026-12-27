@@ -6,6 +6,7 @@ import { SourceError } from '../../src/lib/domain/errors.ts';
 import type { SyncState } from '../../src/lib/domain/types.ts';
 import {
 	diagnosticText,
+	diagnosticReasons,
 	isTerminalSyncState,
 	mapOperationError,
 	syncFailureText,
@@ -23,7 +24,7 @@ test('конечные состояния импорта: всё, кроме run
 test('заголовки итога импорта', () => {
 	assert.equal(syncStateTitle('running'), 'Идёт чтение…');
 	assert.equal(syncStateTitle('complete'), 'Импорт завершён');
-	assert.equal(syncStateTitle('partial'), 'История загружена не полностью');
+	assert.equal(syncStateTitle('partial'), 'Импорт завершён с замечаниями');
 	assert.equal(syncStateTitle('failed'), 'Чтение не удалось');
 	assert.equal(syncStateTitle('interrupted'), 'Чтение прервано');
 });
@@ -42,12 +43,20 @@ test('категории сбоя и прерывания показываютс
 });
 
 test('диагностики неполного импорта', () => {
-	assert.equal(diagnosticText('page_limit_reached'), 'достигнут лимит страниц');
+	assert.equal(diagnosticText('page_limit_reached'), 'достигнут лимит страниц; часть истории может быть не загружена');
 	assert.equal(diagnosticText('page_repeated'), 'страница повторилась');
 	assert.equal(diagnosticText('page_overlap'), 'страницы пересеклись');
 	assert.equal(diagnosticText('duplicate_record'), 'повтор записи');
 	assert.equal(diagnosticText('invalid_record'), 'запись пропущена из-за времени или идентификатора');
+	assert.equal(diagnosticText('local_time_assumed'), 'время занятий определено по часовому поясу профиля');
 	assert.equal(diagnosticText('invalid_metric'), 'недопустимая дистанция или длительность');
+});
+
+test('одинаковые причины с разных страниц показываются один раз', () => {
+	assert.equal(
+		diagnosticReasons(['local_time_assumed', 'local_time_assumed', 'page_limit_reached']),
+		'время занятий определено по часовому поясу профиля; достигнут лимит страниц; часть истории может быть не загружена',
+	);
 });
 
 test('итог импорта из фикстур источников: complete и failed', () => {

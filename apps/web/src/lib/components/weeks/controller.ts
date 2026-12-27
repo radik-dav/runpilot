@@ -1,8 +1,8 @@
 // Оркестрация загрузки обзора недель: порядок запросов и защита от устаревших ответов.
 // Перенесено из weeks/app.js. Не зависит от Svelte и проверяется node --test.
-import { completedWeeks } from '../../domain/calendar.ts';
 import { SourceError } from '../../domain/errors.ts';
-import type { WeeksResponse } from '../../domain/types.ts';
+import { addDays, isMonday } from '../../domain/format.ts';
+import type { CalendarResponse, WeeksResponse } from '../../domain/types.ts';
 import { resolveWeek, type ViewStatus } from './presentation.ts';
 
 export interface WeeksQuery {
@@ -22,6 +22,7 @@ export interface ViewSnapshot {
 }
 
 export interface Loader {
+	calendar(source: string): Promise<CalendarResponse>;
 	load(query: WeeksQuery): Promise<WeeksResponse>;
 }
 
@@ -56,16 +57,21 @@ export function createController(
 		if (change.sport !== undefined) snap.sport = change.sport;
 		if (change.week !== undefined) snap.week = change.week;
 
-		// Календарь 52 понедельников одинаков для обоих видов спорта.
-		const available = completedWeeks();
-		snap.week = resolveWeek(snap.week, available, keepWeek);
-		snap.weeks = available;
 		snap.status = 'loading';
 		snap.body = null;
 		snap.error = null;
 		emit();
 
 		try {
+			const calendar = await loader.calendar(snap.source);
+			if (id !== sequence) return;
+			if (!calendar || calendar.source !== snap.source || !Array.isArray(calendar.weeks) || calendar.weeks.length !== 52 || calendar.weeks.some((week, index) =>
+				typeof week !== 'string' || !isMonday(week) || addDays(week, 0) !== week || (index > 0 && addDays(calendar.weeks[index - 1], -7) !== week))) {
+				throw new SourceError({ hint: 'Не удалось прочитать календарь профиля. Повторите попытку.' });
+			}
+			snap.weeks = calendar.weeks;
+			snap.week = resolveWeek(snap.week, calendar.weeks, keepWeek);
+			emit();
 			const body = await loader.load({ source: snap.source, sport: snap.sport, week: snap.week ?? '' });
 			if (id !== sequence) return;
 			snap.body = body;

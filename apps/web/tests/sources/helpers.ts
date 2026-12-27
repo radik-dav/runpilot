@@ -17,6 +17,9 @@ import type {
 type Outcome<T> = T | SourceError | Error;
 
 export class FakeHttp implements HttpClient {
+	async loadCalendar(): Promise<never> {
+		throw new Error('Неожиданный вызов loadCalendar');
+	}
 	list: Outcome<SourcesResponse>[] = [];
 	source: Outcome<SourceResponse>[] = [];
 	start: Outcome<SyncResponse>[] = [];

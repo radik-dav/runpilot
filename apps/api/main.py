@@ -33,6 +33,7 @@ from apps.api.errors import (
     storage_unavailable,
     sync_not_found,
 )
+from apps.api.rules import router as rules_router
 from apps.api.runs import feedback_resource, iter_run_events, run_resource
 from apps.api.sources import (
     DEMO_PROFILE,
@@ -225,6 +226,7 @@ def create_app(
 
     app = FastAPI(title="RunPilot", lifespan=lifespan)
     app.add_exception_handler(ApiError, api_error_handler)
+    app.include_router(rules_router)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -252,6 +254,20 @@ def create_app(
     @app.get("/api/week")
     def week(sport: Literal["run", "bike"] = "run"):
         return summary(sport)
+
+    @app.get("/api/v1/calendar")
+    def calendar(source: str, now: datetime = Depends(utc_now)):
+        if problem := source_problem(source):
+            raise problem
+        zone = DEMO_PROFILE["timezone"] if source == DEMO_SOURCE else profile_timezone()
+        local_day = now.astimezone(ZoneInfo(zone)).date()
+        monday = local_day - timedelta(days=local_day.weekday())
+        return {
+            "source": source,
+            "timezone": zone,
+            "as_of": format_utc(now),
+            "weeks": [(monday - timedelta(weeks=i)).isoformat() for i in range(1, 53)],
+        }
 
     @app.get(WEEKS_PATH)
     def weeks(

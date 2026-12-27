@@ -3,12 +3,14 @@
 // Перенесены ключевые сценарии weeks/app.test.js без DOM и Svelte.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { addDays } from '../../src/lib/domain/format.ts';
 import { SourceError } from '../../src/lib/domain/errors.ts';
 import type { WeeksResponse } from '../../src/lib/domain/types.ts';
 import { createController, type Loader, type ViewSnapshot } from '../../src/lib/components/weeks/controller.ts';
 import { weekFixture } from '../domain/contract.ts';
 
 const body = (name: string): WeeksResponse => weekFixture(name).expected.body;
+const calendar = async (source: string) => ({ source, timezone: 'Europe/Moscow', as_of: '2026-12-27T00:00:00Z', weeks: Array.from({ length: 52 }, (_, i) => addDays('2026-12-14', -7 * i)!) });
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
@@ -23,6 +25,7 @@ function deferred<T>() {
 test('первый select разрешает неделю из календаря и отдаёт тело ответа', async () => {
 	const calls: { source: string; sport: string; week: string }[] = [];
 	const loader: Loader = {
+		calendar,
 		load: async query => {
 			calls.push({ ...query });
 			return body('run-growth');
@@ -46,6 +49,7 @@ test('защита от устаревших ответов: поздний от
 	const run = deferred<WeeksResponse>();
 	const bike = deferred<WeeksResponse>();
 	const loader: Loader = {
+		calendar,
 		load: async query => (query.sport === 'run' ? run.promise : bike.promise),
 	};
 	let snapshot: ViewSnapshot | null = null;
@@ -54,6 +58,7 @@ test('защита от устаревших ответов: поздний от
 	});
 
 	const first = controller.select({}, true);
+	await Promise.resolve();
 	const second = controller.select({ sport: 'bike' }, false);
 	bike.resolve(body('bike-decline'));
 	await second;
@@ -69,6 +74,7 @@ test('устаревшая ошибка не появляется поверх �
 	const run = deferred<WeeksResponse>();
 	const bike = deferred<WeeksResponse>();
 	const loader: Loader = {
+		calendar,
 		load: async query => (query.sport === 'run' ? run.promise : bike.promise),
 	};
 	let snapshot: ViewSnapshot | null = null;
@@ -77,6 +83,7 @@ test('устаревшая ошибка не появляется поверх �
 	});
 
 	const first = controller.select({}, true);
+	await Promise.resolve();
 	const second = controller.select({ sport: 'bike' }, false);
 	bike.resolve(body('bike-decline'));
 	await second;
@@ -88,10 +95,69 @@ test('устаревшая ошибка не появляется поверх �
 	assert.equal(snapshot!.body?.sport, 'bike');
 });
 
+test('календарь профиля определяет первый запрос, а не зона браузера', async () => {
+	const calls: string[] = [];
+	const loader: Loader = {
+		calendar: async source => ({ ...(await calendar(source)), timezone: 'America/New_York', weeks: Array.from({ length: 52 }, (_, i) => addDays('2026-12-07', -7 * i)!) }),
+		load: async query => { calls.push(query.week); return body('run-growth'); },
+	};
+	const controller = createController('garmin', { sport: 'run', week: null }, loader, () => {});
+	await controller.select({}, true);
+	assert.deepEqual(calls, ['2026-12-07']);
+});
+
+test('сбой календаря не подставляет локальную неделю, повтор восстанавливает работу', async () => {
+	let attempts = 0;
+	let loads = 0;
+	const loader: Loader = {
+		calendar: async source => { if (++attempts === 1) throw new SourceError({ status: 503, hint: 'Нет календаря' }); return calendar(source); },
+		load: async () => { loads++; return body('run-growth'); },
+	};
+	const controller = createController('demo', { sport: 'run', week: null }, loader, () => {});
+	await controller.select({}, true);
+	assert.equal(controller.snapshot().status, 'error');
+	assert.equal(controller.snapshot().week, null);
+	assert.equal(loads, 0);
+	await controller.retry();
+	assert.equal(controller.snapshot().week, '2026-12-14');
+	assert.equal(loads, 1);
+});
+
+test('некорректный календарь не запускает обзор', async () => {
+	let loads = 0;
+	const loader: Loader = {
+		calendar: async source => ({ ...(await calendar(source)), weeks: Array(52).fill('2026-12-14') }),
+		load: async () => { loads++; return body('run-growth'); },
+	};
+	const controller = createController('demo', { sport: 'run', week: null }, loader, () => {});
+	await controller.select({}, true);
+	assert.equal(controller.snapshot().status, 'error');
+	assert.equal(loads, 0);
+});
+
+test('поздний календарь не заменяет новый выбор спорта', async () => {
+	const oldCalendar = deferred<Awaited<ReturnType<typeof calendar>>>();
+	let count = 0;
+	const calls: string[] = [];
+	const loader: Loader = {
+		calendar: async source => ++count === 1 ? oldCalendar.promise : calendar(source),
+		load: async query => { calls.push(query.sport); return body('bike-decline'); },
+	};
+	const controller = createController('demo', { sport: 'run', week: null }, loader, () => {});
+	const first = controller.select({}, true);
+	const second = controller.select({ sport: 'bike' }, false);
+	await second;
+	oldCalendar.resolve(await calendar('demo'));
+	await first;
+	assert.deepEqual(calls, ['bike']);
+	assert.equal(controller.snapshot().sport, 'bike');
+});
+
 test('повтор выполняет новый запрос с теми же параметрами', async () => {
 	const calls: { source: string; sport: string; week: string }[] = [];
 	let attempts = 0;
 	const loader: Loader = {
+		calendar,
 		load: async query => {
 			calls.push({ ...query });
 			attempts += 1;
@@ -114,6 +180,7 @@ test('повтор выполняет новый запрос с теми же �
 test('при смене спорта неделя вне календаря заменяется самой новой', async () => {
 	const calls: { sport: string; week: string }[] = [];
 	const loader: Loader = {
+		calendar,
 		load: async query => {
 			calls.push({ sport: query.sport, week: query.week });
 			return query.sport === 'bike' ? body('bike-decline') : body('run-growth');

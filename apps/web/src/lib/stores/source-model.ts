@@ -18,7 +18,7 @@ export function isTerminalSyncState(state: SyncState): boolean {
 const SYNC_STATE_TITLE: Record<SyncState, string> = {
 	running: 'Идёт чтение…',
 	complete: 'Импорт завершён',
-	partial: 'История загружена не полностью',
+	partial: 'Импорт завершён с замечаниями',
 	failed: 'Чтение не удалось',
 	interrupted: 'Чтение прервано',
 };
@@ -46,17 +46,23 @@ export function syncFailureText(errorCode: SyncErrorCode | null): string {
 }
 
 const DIAGNOSTIC_TEXT: Record<DiagnosticCode, string> = {
-	page_limit_reached: 'достигнут лимит страниц',
+	page_limit_reached: 'достигнут лимит страниц; часть истории может быть не загружена',
 	page_repeated: 'страница повторилась',
 	page_overlap: 'страницы пересеклись',
 	duplicate_record: 'повтор записи',
 	invalid_record: 'запись пропущена из-за времени или идентификатора',
+	local_time_assumed: 'время занятий определено по часовому поясу профиля',
 	invalid_metric: 'недопустимая дистанция или длительность',
 };
 
 /** Текст диагностики неполного импорта. */
 export function diagnosticText(code: DiagnosticCode): string {
 	return DIAGNOSTIC_TEXT[code];
+}
+
+/** Одна причина может повторяться на нескольких страницах импорта. */
+export function diagnosticReasons(codes: DiagnosticCode[]): string {
+	return [...new Set(codes.map(diagnosticText))].join('; ');
 }
 
 /** Ошибка действия пользователя, разложенная для интерфейса. */
