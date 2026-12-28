@@ -31,6 +31,7 @@ class CalendarApiTests(LiveServerCase):
             status, result = self.get('/api/v1/calendar?source=demo')
         self.assertEqual(status, 200)
         self.assertEqual((result['timezone'], result['weeks'][0]), ('Europe/Moscow', '2026-12-14'))
+        self.assertEqual(result['demo_week'], '2026-12-07')
         status, _ = self.get('/api/v1/calendar?source=unknown')
         self.assertEqual(status, 404)
 

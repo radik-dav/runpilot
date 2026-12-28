@@ -1,0 +1,213 @@
+{
+  "models": {
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "gemma4:12b": "4eb23ef187e2c5462566d6a1d3bbbc2f1346d0b4327cbb66d58fffbcc9b2b05c"
+  },
+  "results": {
+    "qwen3-embedding:0.6b": {
+      "correct_answers": 0,
+      "correct_refusals": 24,
+      "false_answers": 0,
+      "unavailable": 0,
+      "latency": {
+        "median_ms": 2594.58,
+        "p95_ms": 3126.47
+      },
+      "answer_latency": null,
+      "samples": [
+        {
+          "question": "Какой телефон организатора?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 448.223
+        },
+        {
+          "question": "Можно ли получить номер по доверенности?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2570.831
+        },
+        {
+          "question": "Сколько стоит регистрация?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2505.66
+        },
+        {
+          "question": "Какая скидка для многодетных семей?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2824.707
+        },
+        {
+          "question": "Предусмотрен ли возврат при дожде?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2623.396
+        },
+        {
+          "question": "Когда открывается онлайн-регистрация?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2599.216
+        },
+        {
+          "question": "Можно ли бежать с собакой?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2547.369
+        },
+        {
+          "question": "Есть ли инвалидные коляски в аренду?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2786.648
+        },
+        {
+          "question": "Где ближайший душ?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2543.38
+        },
+        {
+          "question": "Какие марки энергетиков доступны?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2580.052
+        },
+        {
+          "question": "Какой курс валюты для оплаты?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2609.685
+        },
+        {
+          "question": "Какая награда за первое место?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2938.837
+        },
+        {
+          "question": "Можно ли оставить ребёнка в игровой зоне?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3126.474
+        },
+        {
+          "question": "Сколько питьевых фонтанов на трассе?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2801.42
+        },
+        {
+          "question": "Какой лимит времени на эстафету?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2726.818
+        },
+        {
+          "question": "Кто фотографирует участников?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2482.872
+        },
+        {
+          "question": "Где находят потерянные вещи после гонки?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2524.834
+        },
+        {
+          "question": "Можно ли отменить запись в день старта?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2669.982
+        },
+        {
+          "question": "Будет ли Wi-Fi для участников?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2574.777
+        },
+        {
+          "question": "Какая температура воды в бассейне?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3015.235
+        },
+        {
+          "question": "Когда стартует первая волна?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3635.304
+        },
+        {
+          "question": "Сколько мест в автобусе?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2589.949
+        },
+        {
+          "question": "Какая глубина транзитной зоны?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2537.247
+        },
+        {
+          "question": "Будут ли субтитры у трансляции?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2582.337
+        }
+      ]
+    }
+  }
+}

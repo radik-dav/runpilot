@@ -4,7 +4,7 @@
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -15,6 +15,7 @@ from packages.storage.repository import Repository
 from apps.api.errors import ApiError, invalid_source, source_not_found, source_unavailable
 
 DEMO_SOURCE = "demo"
+DEMO_EXAMPLE_WEEK = date(2026, 12, 7)
 SUPPORTED_PROVIDERS = frozenset({"garmin"})
 DEMO_PROFILE = {"user_id": "demo-user", "timezone": "Europe/Moscow"}
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "docs" / "contracts" / "fixtures" / "weeks"

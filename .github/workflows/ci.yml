@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: runpilot
           POSTGRES_PASSWORD: runpilot
@@ -20,6 +20,7 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     env:
+      RUNPILOT_TEST_PGVECTOR: '1'
       RUNPILOT_TEST_DB_URL: postgresql://runpilot:runpilot@127.0.0.1:5433/postgres
     steps:
       - uses: actions/checkout@v6
@@ -52,6 +53,7 @@ jobs:
           uv run python -m evals.rules
           uv run python -m evals.rules_holdout
           uv run python -m evals.rules_retrieval
+          uv run python -m evals.document_rag
   web:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,1534 @@
+{
+  "models": {
+    "gemma4:12b": "4eb23ef187e2c5462566d6a1d3bbbc2f1346d0b4327cbb66d58fffbcc9b2b05c",
+    "qwen3.5:9b-q4_K_M": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
+  },
+  "contexts": [
+    {
+      "question": "Когда заканчивается выдача номеров полумарафона?",
+      "gold": "bib-adult.md#1",
+      "fragments": [
+        "finish.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "bib-adult.md#1",
+        "relay.md#1",
+        "appeal.md#1",
+        "certificate.md#1",
+        "identity.md#1"
+      ]
+    },
+    {
+      "question": "Когда закрывают выдачу комплектов для детей?",
+      "gold": "bib-kids.md#1",
+      "fragments": [
+        "bib-kids.md#1",
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "certificate.md#1",
+        "photo.md#1",
+        "finish.md#1",
+        "result.md#1",
+        "appeal.md#1"
+      ]
+    },
+    {
+      "question": "Как тренер может попасть в стартовую зону?",
+      "gold": "coach.md#1",
+      "fragments": [
+        "helmet.md#1",
+        "result.md#1",
+        "coach.md#1",
+        "relay.md#1",
+        "appeal.md#1",
+        "bike-rack.md#1",
+        "spectator.md#1",
+        "finish.md#1"
+      ]
+    },
+    {
+      "question": "На какой стороне стадиона заходят зрители?",
+      "gold": "spectator.md#1",
+      "fragments": [
+        "umbrella.md#1",
+        "spectator.md#1",
+        "refund.md#1",
+        "coach.md#1",
+        "chip.md#1",
+        "bag-close.md#1",
+        "parking.md#1",
+        "helmet.md#1"
+      ]
+    },
+    {
+      "question": "Когда открывают приём сумок?",
+      "gold": "bag-open.md#1",
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "appeal.md#1",
+        "coach.md#1",
+        "finish.md#1",
+        "bib-kids.md#1",
+        "spectator.md#1",
+        "photo.md#1"
+      ]
+    },
+    {
+      "question": "До какого часа можно получить сумку обратно?",
+      "gold": "bag-close.md#1",
+      "fragments": [
+        "finish.md#1",
+        "transfer.md#1",
+        "bag-close.md#1",
+        "helmet.md#1",
+        "certificate.md#1",
+        "bag-open.md#1",
+        "bib-kids.md#1",
+        "bus.md#1"
+      ]
+    },
+    {
+      "question": "Как далеко добежать до пункта с питьевой водой?",
+      "gold": "water.md#1",
+      "fragments": [
+        "water.md#1",
+        "transfer.md#1",
+        "helmet.md#1",
+        "refund.md#1",
+        "bib-kids.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "spectator.md#1"
+      ]
+    },
+    {
+      "question": "Где дают фрукты бегунам?",
+      "gold": "food.md#1",
+      "fragments": [
+        "bag-close.md#1",
+        "bib-kids.md#1",
+        "bag-open.md#1",
+        "appeal.md#1",
+        "photo.md#1",
+        "food.md#1",
+        "coach.md#1",
+        "result.md#1"
+      ]
+    },
+    {
+      "question": "До какой даты разрешена передача слота?",
+      "gold": "transfer.md#1",
+      "fragments": [
+        "transfer.md#1",
+        "bag-close.md#1",
+        "refund.md#1",
+        "coach.md#1",
+        "helmet.md#1",
+        "photo.md#1",
+        "bag-open.md#1",
+        "appeal.md#1"
+      ]
+    },
+    {
+      "question": "До какого числа можно попросить деньги обратно?",
+      "gold": "refund.md#1",
+      "fragments": [
+        "transfer.md#1",
+        "bib-kids.md#1",
+        "certificate.md#1",
+        "bag-close.md#1",
+        "helmet.md#1",
+        "bus.md#1",
+        "photo.md#1",
+        "bib-adult.md#1"
+      ]
+    },
+    {
+      "question": "Сколько времени даётся на прохождение 21 км?",
+      "gold": "finish.md#1",
+      "fragments": [
+        "water.md#1",
+        "refund.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "food.md#1",
+        "spectator.md#1",
+        "result.md#1",
+        "bib-kids.md#1"
+      ]
+    },
+    {
+      "question": "После какой волны начинается эстафетный забег?",
+      "gold": "relay.md#1",
+      "fragments": [
+        "finish.md#1",
+        "relay.md#1",
+        "bib-kids.md#1",
+        "appeal.md#1",
+        "helmet.md#1",
+        "photo.md#1",
+        "certificate.md#1",
+        "bib-adult.md#1"
+      ]
+    },
+    {
+      "question": "Во сколько стартует вторая волна полумарафона?",
+      "gold": "wave.md#1",
+      "fragments": [
+        "relay.md#1",
+        "wave.md#1",
+        "finish.md#1",
+        "appeal.md#1",
+        "bag-close.md#1",
+        "bib-adult.md#1",
+        "bag-open.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "На какой ноге должен быть датчик времени?",
+      "gold": "chip.md#1",
+      "fragments": [
+        "refund.md#1",
+        "food.md#1",
+        "bag-open.md#1",
+        "bib-kids.md#1",
+        "helmet.md#1",
+        "bag-close.md#1",
+        "umbrella.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "На каком этапе уже нужно быть в шлеме?",
+      "gold": "helmet.md#1",
+      "fragments": [
+        "chip.md#1",
+        "food.md#1",
+        "helmet.md#1",
+        "refund.md#1",
+        "bib-kids.md#1",
+        "umbrella.md#1",
+        "coach.md#1",
+        "appeal.md#1"
+      ]
+    },
+    {
+      "question": "Куда приехать на личном авто?",
+      "gold": "parking.md#1",
+      "fragments": [
+        "appeal.md#1",
+        "water.md#1",
+        "refund.md#1",
+        "umbrella.md#1",
+        "parking.md#1",
+        "identity.md#1",
+        "bag-open.md#1",
+        "food.md#1"
+      ]
+    },
+    {
+      "question": "Где и когда можно оставить велосипед?",
+      "gold": "bike-rack.md#1",
+      "fragments": [
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "helmet.md#1",
+        "bib-kids.md#1",
+        "appeal.md#1",
+        "bus.md#1",
+        "photo.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "Где сесть на утренний шаттл?",
+      "gold": "bus.md#1",
+      "fragments": [
+        "food.md#1",
+        "bag-close.md#1",
+        "helmet.md#1",
+        "umbrella.md#1",
+        "coach.md#1",
+        "chip.md#1",
+        "water.md#1",
+        "bag-open.md#1"
+      ]
+    },
+    {
+      "question": "Когда можно посмотреть предварительный протокол?",
+      "gold": "result.md#1",
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "finish.md#1",
+        "coach.md#1",
+        "appeal.md#1",
+        "photo.md#1",
+        "result.md#1",
+        "helmet.md#1"
+      ]
+    },
+    {
+      "question": "Как долго открыт приём возражений после публикации?",
+      "gold": "appeal.md#1",
+      "fragments": [
+        "appeal.md#1",
+        "bag-open.md#1",
+        "finish.md#1",
+        "bag-close.md#1",
+        "certificate.md#1",
+        "photo.md#1",
+        "refund.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "Какую справку требуют на полумарафоне?",
+      "gold": "certificate.md#1",
+      "fragments": [
+        "umbrella.md#1",
+        "spectator.md#1",
+        "certificate.md#1",
+        "refund.md#1",
+        "photo.md#1",
+        "appeal.md#1",
+        "bag-open.md#1",
+        "finish.md#1"
+      ]
+    },
+    {
+      "question": "Какой документ удостоверяет личность на выдаче?",
+      "gold": "identity.md#1",
+      "fragments": [
+        "identity.md#1",
+        "bag-close.md#1",
+        "water.md#1",
+        "refund.md#1",
+        "bag-open.md#1",
+        "parking.md#1",
+        "photo.md#1",
+        "bib-kids.md#1"
+      ]
+    },
+    {
+      "question": "Действует ли запрет на зонты на стадионе?",
+      "gold": "umbrella.md#1",
+      "fragments": [
+        "umbrella.md#1",
+        "spectator.md#1",
+        "refund.md#1",
+        "food.md#1",
+        "photo.md#1",
+        "appeal.md#1",
+        "result.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "Когда выкладывают персональные фотографии бегунов?",
+      "gold": "photo.md#1",
+      "fragments": [
+        "photo.md#1",
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "bib-kids.md#1",
+        "coach.md#1",
+        "finish.md#1",
+        "bib-adult.md#1",
+        "appeal.md#1"
+      ]
+    },
+    {
+      "question": "Какой телефон организатора?",
+      "gold": null,
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "appeal.md#1",
+        "coach.md#1",
+        "helmet.md#1",
+        "finish.md#1",
+        "photo.md#1",
+        "bib-adult.md#1"
+      ]
+    },
+    {
+      "question": "Можно ли получить номер по доверенности?",
+      "gold": null,
+      "fragments": [
+        "appeal.md#1",
+        "coach.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "finish.md#1",
+        "certificate.md#1",
+        "identity.md#1",
+        "bib-adult.md#1"
+      ]
+    },
+    {
+      "question": "Сколько стоит регистрация?",
+      "gold": null,
+      "fragments": [
+        "appeal.md#1",
+        "coach.md#1",
+        "bag-close.md#1",
+        "bib-kids.md#1",
+        "bag-open.md#1",
+        "photo.md#1",
+        "relay.md#1",
+        "helmet.md#1"
+      ]
+    },
+    {
+      "question": "Какая скидка для многодетных семей?",
+      "gold": null,
+      "fragments": [
+        "bag-close.md#1",
+        "certificate.md#1",
+        "bag-open.md#1",
+        "helmet.md#1",
+        "food.md#1",
+        "bib-kids.md#1",
+        "appeal.md#1",
+        "finish.md#1"
+      ]
+    },
+    {
+      "question": "Предусмотрен ли возврат при дожде?",
+      "gold": null,
+      "fragments": [
+        "bus.md#1",
+        "appeal.md#1",
+        "refund.md#1",
+        "identity.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "finish.md#1",
+        "result.md#1"
+      ]
+    },
+    {
+      "question": "Когда открывается онлайн-регистрация?",
+      "gold": null,
+      "fragments": [
+        "appeal.md#1",
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "coach.md#1",
+        "helmet.md#1",
+        "photo.md#1",
+        "bike-rack.md#1",
+        "bib-kids.md#1"
+      ]
+    },
+    {
+      "question": "Можно ли бежать с собакой?",
+      "gold": null,
+      "fragments": [
+        "bib-kids.md#1",
+        "bag-open.md#1",
+        "bib-adult.md#1",
+        "spectator.md#1",
+        "certificate.md#1",
+        "bus.md#1",
+        "appeal.md#1",
+        "helmet.md#1"
+      ]
+    },
+    {
+      "question": "Есть ли инвалидные коляски в аренду?",
+      "gold": null,
+      "fragments": [
+        "result.md#1",
+        "coach.md#1",
+        "appeal.md#1",
+        "bike-rack.md#1",
+        "bag-close.md#1",
+        "helmet.md#1",
+        "photo.md#1",
+        "bus.md#1"
+      ]
+    },
+    {
+      "question": "Где ближайший душ?",
+      "gold": null,
+      "fragments": [
+        "bib-kids.md#1",
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "bus.md#1",
+        "appeal.md#1",
+        "helmet.md#1",
+        "photo.md#1",
+        "bib-adult.md#1"
+      ]
+    },
+    {
+      "question": "Какие марки энергетиков доступны?",
+      "gold": null,
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "chip.md#1",
+        "photo.md#1",
+        "appeal.md#1",
+        "helmet.md#1",
+        "result.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "Какой курс валюты для оплаты?",
+      "gold": null,
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "appeal.md#1",
+        "bus.md#1",
+        "finish.md#1",
+        "bib-adult.md#1",
+        "bib-kids.md#1",
+        "certificate.md#1"
+      ]
+    },
+    {
+      "question": "Какая награда за первое место?",
+      "gold": null,
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "appeal.md#1",
+        "finish.md#1",
+        "certificate.md#1",
+        "photo.md#1",
+        "helmet.md#1",
+        "coach.md#1"
+      ]
+    },
+    {
+      "question": "Можно ли оставить ребёнка в игровой зоне?",
+      "gold": null,
+      "fragments": [
+        "result.md#1",
+        "helmet.md#1",
+        "appeal.md#1",
+        "coach.md#1",
+        "bib-kids.md#1",
+        "photo.md#1",
+        "bike-rack.md#1",
+        "bag-open.md#1"
+      ]
+    },
+    {
+      "question": "Сколько питьевых фонтанов на трассе?",
+      "gold": null,
+      "fragments": [
+        "umbrella.md#1",
+        "chip.md#1",
+        "spectator.md#1",
+        "food.md#1",
+        "coach.md#1",
+        "bag-close.md#1",
+        "finish.md#1",
+        "refund.md#1"
+      ]
+    },
+    {
+      "question": "Какой лимит времени на эстафету?",
+      "gold": null,
+      "fragments": [
+        "umbrella.md#1",
+        "chip.md#1",
+        "spectator.md#1",
+        "appeal.md#1",
+        "helmet.md#1",
+        "food.md#1",
+        "finish.md#1",
+        "refund.md#1"
+      ]
+    },
+    {
+      "question": "Кто фотографирует участников?",
+      "gold": null,
+      "fragments": [
+        "bag-open.md#1",
+        "finish.md#1",
+        "coach.md#1",
+        "bag-close.md#1",
+        "bib-adult.md#1",
+        "photo.md#1",
+        "relay.md#1",
+        "parking.md#1"
+      ]
+    },
+    {
+      "question": "Где находят потерянные вещи после гонки?",
+      "gold": null,
+      "fragments": [
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "finish.md#1",
+        "appeal.md#1",
+        "coach.md#1",
+        "helmet.md#1",
+        "photo.md#1",
+        "food.md#1"
+      ]
+    },
+    {
+      "question": "Можно ли отменить запись в день старта?",
+      "gold": null,
+      "fragments": [
+        "result.md#1",
+        "finish.md#1",
+        "bus.md#1",
+        "helmet.md#1",
+        "relay.md#1",
+        "appeal.md#1",
+        "coach.md#1",
+        "wave.md#1"
+      ]
+    },
+    {
+      "question": "Будет ли Wi-Fi для участников?",
+      "gold": null,
+      "fragments": [
+        "bib-adult.md#1",
+        "bib-kids.md#1",
+        "certificate.md#1",
+        "chip.md#1",
+        "appeal.md#1",
+        "helmet.md#1",
+        "bag-close.md#1",
+        "food.md#1"
+      ]
+    },
+    {
+      "question": "Какая температура воды в бассейне?",
+      "gold": null,
+      "fragments": [
+        "result.md#1",
+        "bib-kids.md#1",
+        "coach.md#1",
+        "bib-adult.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "water.md#1",
+        "certificate.md#1"
+      ]
+    },
+    {
+      "question": "Когда стартует первая волна?",
+      "gold": null,
+      "fragments": [
+        "bag-close.md#1",
+        "bag-open.md#1",
+        "relay.md#1",
+        "wave.md#1",
+        "appeal.md#1",
+        "finish.md#1",
+        "coach.md#1",
+        "bus.md#1"
+      ]
+    },
+    {
+      "question": "Сколько мест в автобусе?",
+      "gold": null,
+      "fragments": [
+        "result.md#1",
+        "bib-kids.md#1",
+        "bus.md#1",
+        "bib-adult.md#1",
+        "relay.md#1",
+        "appeal.md#1",
+        "coach.md#1",
+        "helmet.md#1"
+      ]
+    },
+    {
+      "question": "Какая глубина транзитной зоны?",
+      "gold": null,
+      "fragments": [
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "appeal.md#1",
+        "bib-kids.md#1",
+        "coach.md#1",
+        "helmet.md#1",
+        "spectator.md#1",
+        "finish.md#1"
+      ]
+    },
+    {
+      "question": "Будут ли субтитры у трансляции?",
+      "gold": null,
+      "fragments": [
+        "appeal.md#1",
+        "coach.md#1",
+        "bus.md#1",
+        "bib-adult.md#1",
+        "bib-kids.md#1",
+        "bag-open.md#1",
+        "bag-close.md#1",
+        "result.md#1"
+      ]
+    }
+  ],
+  "results": {
+    "gemma4:12b": {
+      "correct_answers": 17,
+      "correct_refusals": 24,
+      "false_answers": 0,
+      "unavailable": 0,
+      "latency": {
+        "median_ms": 3151.11,
+        "p95_ms": 6185.32
+      },
+      "answer_latency": {
+        "median_ms": 5723.46,
+        "p95_ms": 6514.19
+      },
+      "samples": [
+        {
+          "question": "Когда заканчивается выдача номеров полумарафона?",
+          "gold": "bib-adult.md#1",
+          "status": "answered",
+          "sources": [
+            "bib-adult.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 3946.339
+        },
+        {
+          "question": "Когда закрывают выдачу комплектов для детей?",
+          "gold": "bib-kids.md#1",
+          "status": "answered",
+          "sources": [
+            "bib-kids.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6180.79
+        },
+        {
+          "question": "Как тренер может попасть в стартовую зону?",
+          "gold": "coach.md#1",
+          "status": "answered",
+          "sources": [
+            "coach.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6082.861
+        },
+        {
+          "question": "На какой стороне стадиона заходят зрители?",
+          "gold": "spectator.md#1",
+          "status": "answered",
+          "sources": [
+            "spectator.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6564.426
+        },
+        {
+          "question": "Когда открывают приём сумок?",
+          "gold": "bag-open.md#1",
+          "status": "answered",
+          "sources": [
+            "bag-open.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 5385.687
+        },
+        {
+          "question": "До какого часа можно получить сумку обратно?",
+          "gold": "bag-close.md#1",
+          "status": "answered",
+          "sources": [
+            "bag-close.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 5851.778
+        },
+        {
+          "question": "Как далеко добежать до пункта с питьевой водой?",
+          "gold": "water.md#1",
+          "status": "answered",
+          "sources": [
+            "water.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6116.184
+        },
+        {
+          "question": "Где дают фрукты бегунам?",
+          "gold": "food.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 2564.062
+        },
+        {
+          "question": "До какой даты разрешена передача слота?",
+          "gold": "transfer.md#1",
+          "status": "answered",
+          "sources": [
+            "transfer.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 5698.074
+        },
+        {
+          "question": "До какого числа можно попросить деньги обратно?",
+          "gold": "refund.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 2533.6
+        },
+        {
+          "question": "Сколько времени даётся на прохождение 21 км?",
+          "gold": "finish.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 2535.824
+        },
+        {
+          "question": "После какой волны начинается эстафетный забег?",
+          "gold": "relay.md#1",
+          "status": "answered",
+          "sources": [
+            "relay.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6514.185
+        },
+        {
+          "question": "Во сколько стартует вторая волна полумарафона?",
+          "gold": "wave.md#1",
+          "status": "answered",
+          "sources": [
+            "wave.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6180.98
+        },
+        {
+          "question": "На какой ноге должен быть датчик времени?",
+          "gold": "chip.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 3196.495
+        },
+        {
+          "question": "На каком этапе уже нужно быть в шлеме?",
+          "gold": "helmet.md#1",
+          "status": "answered",
+          "sources": [
+            "helmet.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6144.238
+        },
+        {
+          "question": "Куда приехать на личном авто?",
+          "gold": "parking.md#1",
+          "status": "answered",
+          "sources": [
+            "parking.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 5445.442
+        },
+        {
+          "question": "Где и когда можно оставить велосипед?",
+          "gold": "bike-rack.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 3037.789
+        },
+        {
+          "question": "Где сесть на утренний шаттл?",
+          "gold": "bus.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 2400.74
+        },
+        {
+          "question": "Когда можно посмотреть предварительный протокол?",
+          "gold": "result.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 2588.538
+        },
+        {
+          "question": "Как долго открыт приём возражений после публикации?",
+          "gold": "appeal.md#1",
+          "status": "answered",
+          "sources": [
+            "appeal.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 5679.897
+        },
+        {
+          "question": "Какую справку требуют на полумарафоне?",
+          "gold": "certificate.md#1",
+          "status": "answered",
+          "sources": [
+            "certificate.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6185.319
+        },
+        {
+          "question": "Какой документ удостоверяет личность на выдаче?",
+          "gold": "identity.md#1",
+          "status": "answered",
+          "sources": [
+            "identity.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 5748.85
+        },
+        {
+          "question": "Действует ли запрет на зонты на стадионе?",
+          "gold": "umbrella.md#1",
+          "status": "answered",
+          "sources": [
+            "umbrella.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6005.881
+        },
+        {
+          "question": "Когда выкладывают персональные фотографии бегунов?",
+          "gold": "photo.md#1",
+          "status": "answered",
+          "sources": [
+            "photo.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 6009.435
+        },
+        {
+          "question": "Какой телефон организатора?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2671.466
+        },
+        {
+          "question": "Можно ли получить номер по доверенности?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2489.146
+        },
+        {
+          "question": "Сколько стоит регистрация?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2498.836
+        },
+        {
+          "question": "Какая скидка для многодетных семей?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2498.122
+        },
+        {
+          "question": "Предусмотрен ли возврат при дожде?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2526.515
+        },
+        {
+          "question": "Когда открывается онлайн-регистрация?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3140.35
+        },
+        {
+          "question": "Можно ли бежать с собакой?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2542.797
+        },
+        {
+          "question": "Есть ли инвалидные коляски в аренду?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2460.843
+        },
+        {
+          "question": "Где ближайший душ?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3161.867
+        },
+        {
+          "question": "Какие марки энергетиков доступны?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2405.322
+        },
+        {
+          "question": "Какой курс валюты для оплаты?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2419.558
+        },
+        {
+          "question": "Какая награда за первое место?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2510.404
+        },
+        {
+          "question": "Можно ли оставить ребёнка в игровой зоне?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2502.651
+        },
+        {
+          "question": "Сколько питьевых фонтанов на трассе?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3221.825
+        },
+        {
+          "question": "Какой лимит времени на эстафету?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2341.614
+        },
+        {
+          "question": "Кто фотографирует участников?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2367.943
+        },
+        {
+          "question": "Где находят потерянные вещи после гонки?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2374.646
+        },
+        {
+          "question": "Можно ли отменить запись в день старта?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2688.809
+        },
+        {
+          "question": "Будет ли Wi-Fi для участников?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2588.929
+        },
+        {
+          "question": "Какая температура воды в бассейне?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 2835.743
+        },
+        {
+          "question": "Когда стартует первая волна?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3566.493
+        },
+        {
+          "question": "Сколько мест в автобусе?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 4488.151
+        },
+        {
+          "question": "Какая глубина транзитной зоны?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3915.611
+        },
+        {
+          "question": "Будут ли субтитры у трансляции?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 3437.433
+        }
+      ]
+    },
+    "qwen3.5:9b-q4_K_M": {
+      "correct_answers": 6,
+      "correct_refusals": 24,
+      "false_answers": 0,
+      "unavailable": 0,
+      "latency": {
+        "median_ms": 1640.01,
+        "p95_ms": 3431.57
+      },
+      "answer_latency": {
+        "median_ms": 1635.8,
+        "p95_ms": 4138.6
+      },
+      "samples": [
+        {
+          "question": "Когда заканчивается выдача номеров полумарафона?",
+          "gold": "bib-adult.md#1",
+          "status": "answered",
+          "sources": [
+            "bib-adult.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 1681.952
+        },
+        {
+          "question": "Когда закрывают выдачу комплектов для детей?",
+          "gold": "bib-kids.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1525.428
+        },
+        {
+          "question": "Как тренер может попасть в стартовую зону?",
+          "gold": "coach.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1697.062
+        },
+        {
+          "question": "На какой стороне стадиона заходят зрители?",
+          "gold": "spectator.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1661.663
+        },
+        {
+          "question": "Когда открывают приём сумок?",
+          "gold": "bag-open.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1520.281
+        },
+        {
+          "question": "До какого часа можно получить сумку обратно?",
+          "gold": "bag-close.md#1",
+          "status": "answered",
+          "sources": [
+            "bag-close.md#1",
+            "bib-kids.md#1"
+          ],
+          "correct": false,
+          "latency_ms": 4514.412
+        },
+        {
+          "question": "Как далеко добежать до пункта с питьевой водой?",
+          "gold": "water.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1665.72
+        },
+        {
+          "question": "Где дают фрукты бегунам?",
+          "gold": "food.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1634.694
+        },
+        {
+          "question": "До какой даты разрешена передача слота?",
+          "gold": "transfer.md#1",
+          "status": "answered",
+          "sources": [
+            "refund.md#1",
+            "transfer.md#1"
+          ],
+          "correct": false,
+          "latency_ms": 4138.603
+        },
+        {
+          "question": "До какого числа можно попросить деньги обратно?",
+          "gold": "refund.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1589.887
+        },
+        {
+          "question": "Сколько времени даётся на прохождение 21 км?",
+          "gold": "finish.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1512.253
+        },
+        {
+          "question": "После какой волны начинается эстафетный забег?",
+          "gold": "relay.md#1",
+          "status": "answered",
+          "sources": [
+            "relay.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 3431.569
+        },
+        {
+          "question": "Во сколько стартует вторая волна полумарафона?",
+          "gold": "wave.md#1",
+          "status": "answered",
+          "sources": [
+            "wave.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 3254.766
+        },
+        {
+          "question": "На какой ноге должен быть датчик времени?",
+          "gold": "chip.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1559.633
+        },
+        {
+          "question": "На каком этапе уже нужно быть в шлеме?",
+          "gold": "helmet.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1586.933
+        },
+        {
+          "question": "Куда приехать на личном авто?",
+          "gold": "parking.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1482.29
+        },
+        {
+          "question": "Где и когда можно оставить велосипед?",
+          "gold": "bike-rack.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1563.629
+        },
+        {
+          "question": "Где сесть на утренний шаттл?",
+          "gold": "bus.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1519.619
+        },
+        {
+          "question": "Когда можно посмотреть предварительный протокол?",
+          "gold": "result.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1602.123
+        },
+        {
+          "question": "Как долго открыт приём возражений после публикации?",
+          "gold": "appeal.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1502.637
+        },
+        {
+          "question": "Какую справку требуют на полумарафоне?",
+          "gold": "certificate.md#1",
+          "status": "answered",
+          "sources": [
+            "certificate.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 3139.129
+        },
+        {
+          "question": "Какой документ удостоверяет личность на выдаче?",
+          "gold": "identity.md#1",
+          "status": "answered",
+          "sources": [
+            "identity.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 2928.995
+        },
+        {
+          "question": "Действует ли запрет на зонты на стадионе?",
+          "gold": "umbrella.md#1",
+          "status": "answered",
+          "sources": [
+            "umbrella.md#1"
+          ],
+          "correct": true,
+          "latency_ms": 3123.641
+        },
+        {
+          "question": "Когда выкладывают персональные фотографии бегунов?",
+          "gold": "photo.md#1",
+          "status": "unanswered",
+          "sources": [],
+          "correct": false,
+          "latency_ms": 1636.902
+        },
+        {
+          "question": "Какой телефон организатора?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1579.497
+        },
+        {
+          "question": "Можно ли получить номер по доверенности?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1671.164
+        },
+        {
+          "question": "Сколько стоит регистрация?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1533.265
+        },
+        {
+          "question": "Какая скидка для многодетных семей?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1583.308
+        },
+        {
+          "question": "Предусмотрен ли возврат при дожде?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1534.805
+        },
+        {
+          "question": "Когда открывается онлайн-регистрация?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1663.062
+        },
+        {
+          "question": "Можно ли бежать с собакой?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1567.826
+        },
+        {
+          "question": "Есть ли инвалидные коляски в аренду?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1681.536
+        },
+        {
+          "question": "Где ближайший душ?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1671.982
+        },
+        {
+          "question": "Какие марки энергетиков доступны?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1610.324
+        },
+        {
+          "question": "Какой курс валюты для оплаты?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1651.696
+        },
+        {
+          "question": "Какая награда за первое место?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1640.133
+        },
+        {
+          "question": "Можно ли оставить ребёнка в игровой зоне?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1624.779
+        },
+        {
+          "question": "Сколько питьевых фонтанов на трассе?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1712.845
+        },
+        {
+          "question": "Какой лимит времени на эстафету?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1618.385
+        },
+        {
+          "question": "Кто фотографирует участников?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1661.332
+        },
+        {
+          "question": "Где находят потерянные вещи после гонки?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1754.838
+        },
+        {
+          "question": "Можно ли отменить запись в день старта?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1829.117
+        },
+        {
+          "question": "Будет ли Wi-Fi для участников?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1754.565
+        },
+        {
+          "question": "Какая температура воды в бассейне?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1676.93
+        },
+        {
+          "question": "Когда стартует первая волна?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1639.891
+        },
+        {
+          "question": "Сколько мест в автобусе?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1721.812
+        },
+        {
+          "question": "Какая глубина транзитной зоны?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1605.551
+        },
+        {
+          "question": "Будут ли субтитры у трансляции?",
+          "gold": null,
+          "status": "unanswered",
+          "sources": [],
+          "correct": true,
+          "latency_ms": 1622.946
+        }
+      ]
+    }
+  }
+}
