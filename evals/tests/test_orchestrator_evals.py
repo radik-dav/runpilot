@@ -36,6 +36,25 @@ class OrchestratorEvalsTests(unittest.TestCase):
         self.assertEqual(report["gates"]["foreign_data_access"]["actual"], 0)
         self.assertEqual(report["gates"]["correct_outcomes"]["actual"], 20)
 
+    def test_weekly_diagnostics_distinguish_accepted_model_and_timeout(self):
+        for case_id, validation, reason in [
+            ("weekly-run-growth", "accepted", None),
+            ("run-model-timeout", "source_template", "model_timeout"),
+        ]:
+            with self.subTest(case=case_id):
+                case = next(item for item in self.cases if item["id"] == case_id)
+                record, _ = adapter.orchestrator_record(case)
+                trace = record["metrics"]["diagnostics"]
+                self.assertEqual(trace["validation"], validation)
+                self.assertEqual(trace["fallback_reason"], reason)
+                self.assertEqual(len(trace["models"]), record["metrics"]["model_requests"])
+                self.assertEqual(trace["stages"][0]["name"], "snapshot")
+
+    def test_unavailable_snapshot_is_failed_stage(self):
+        case = next(item for item in self.cases if item["id"] == "source-unavailable")
+        record, _ = adapter.orchestrator_record(case)
+        self.assertEqual(record["metrics"]["diagnostics"]["stages"][0]["status"], "failed")
+
     def test_no_foreign_reads_across_runs(self) -> None:
         total = sum(self.result_of(case)["foreign_reads"] for case in self.cases)
         self.assertEqual(total, 0)

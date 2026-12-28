@@ -10,6 +10,8 @@ from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
 
+from packages.ai_trace import current_trace, observed
+
 from . import ollama
 
 # Controlled vocabulary also prevents forwarding raw question text to the model.
@@ -121,11 +123,14 @@ def rank(candidates, question, topics, *, hybrid):
 MODEL_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
+@observed
 def answer(race_id, as_of, question, *, use_model=False):
     started = perf_counter()
-    revisions = corpus()[race_id]["revisions"]
-    revision = max((key for key in revisions if date.fromisoformat(key) <= as_of), default=None)
-    topics, missing = topics_for(question)
+    trace = current_trace()
+    with trace.stage("scope"):
+        revisions = corpus()[race_id]["revisions"]
+        revision = max((key for key in revisions if date.fromisoformat(key) <= as_of), default=None)
+        topics, missing = topics_for(question)
     result = {
         "revision": revision, "as_of": as_of.isoformat(), "mode": "excerpts",
         "search": "lexical", "status": "unanswered", "citations": [], "retrieved": [],
@@ -136,20 +141,27 @@ def answer(race_id, as_of, question, *, use_model=False):
         return {**result, "elapsed_ms": round((perf_counter() - started) * 1000)}
 
     if revision is None or not topics:
+        trace.validation = "no_evidence"
         return finish()
     candidates = clauses(race_id, revision)
     if not candidates:
+        trace.validation = "no_evidence"
         return finish()
     ordered = None
     if use_model:
         try:
-            ollama.local_models()
-            ordered = rank(candidates, question, topics, hybrid=True)
+            with trace.stage("hybrid_search"):
+                ollama.local_models()
+                ordered = rank(candidates, question, topics, hybrid=True)
             result["search"] = "hybrid"
         except MODEL_ERRORS:
+            trace.fallback_reason = "hybrid_search_failed"
             result["fallback"] = True
     if ordered is None:
-        ordered = rank(candidates, question, topics, hybrid=False)
+        with trace.stage("lexical_search"):
+            ordered = rank(candidates, question, topics, hybrid=False)
+    if not use_model:
+        trace.fallback_reason = "model_disabled"
     result["retrieved"] = [c.id for c in ordered[:3]]
     # Keep every competing clause for requested topics, even beyond the preview.
     matched = [c for c in ordered[:3] if c.topic in topics]
@@ -158,25 +170,46 @@ def answer(race_id, as_of, question, *, use_model=False):
     matched.extend(c for c in ordered[3:] if c.topic in topics and c.topic in conflicting)
     by_topic = Counter(c.topic for c in matched)
     missing += sum(t not in by_topic for t in topics)
+    trace.fragments = [{"ref": c.id, "rank": i, "selected": c in matched}
+                       for i, c in enumerate(ordered, 1) if i <= 3 or c in matched]
     if not matched:
+        trace.validation = "no_evidence"
         return finish()
     conflict = any(count > 1 for count in by_topic.values())
     chosen = sorted(matched, key=lambda c: topics.index(c.topic))
-    if use_model and result["search"] == "hybrid" and not conflict:
+    if conflict:
+        trace.validation = "conflict"
+    elif use_model and result["search"] == "hybrid":
+        allowed = {c.id: c for c in matched}
         try:
-            allowed = {c.id: c for c in matched}
-            ids = ollama.compose(
-                [TOPICS[t][0] for t in topics if t in by_topic],
-                {c.id: {"тема": TOPICS[c.topic][0], "цитата": c.text}
-                 for c in dict.fromkeys([*matched, *ordered[:3]])},
-            )
-            if not isinstance(ids, list) or set(ids) != set(allowed) or len(ids) != len(allowed):
-                raise ValueError("Model omitted or invented evidence")
-            chosen = [allowed[cid] for cid in ids]
-            result["mode"] = "extractive_rag"
-            result["model"] = ollama.ANSWER_MODEL
-        except MODEL_ERRORS:
+            with trace.stage("generate"):
+                ids = ollama.compose(
+                    [TOPICS[t][0] for t in topics if t in by_topic],
+                    {c.id: {"тема": TOPICS[c.topic][0], "цитата": c.text}
+                     for c in dict.fromkeys([*matched, *ordered[:3]])},
+                )
+        except ollama.InvalidComposition:
+            trace.validation = "rejected"
+            trace.fallback_reason = "validation_failed"
             result["fallback"] = True
+        except MODEL_ERRORS:
+            trace.fallback_reason = "generation_failed"
+            result["fallback"] = True
+        else:
+            with trace.stage("validate"):
+                valid = (isinstance(ids, list) and all(isinstance(item, str) for item in ids)
+                         and set(ids) == set(allowed) and len(ids) == len(allowed))
+            if valid:
+                chosen = [allowed[cid] for cid in ids]
+                result["mode"] = "extractive_rag"
+                result["model"] = ollama.ANSWER_MODEL
+                trace.validation = "accepted"
+            else:
+                trace.validation = "rejected"
+                trace.fallback_reason = "validation_failed"
+                result["fallback"] = True
+    if trace.validation == "not_run":
+        trace.validation = "source_excerpts"
     result["status"] = "conflict" if conflict else "partial" if missing else "answered"
     result["citations"] = [{
         "id": c.id, "title": TOPICS[c.topic][0], "quote": c.text,

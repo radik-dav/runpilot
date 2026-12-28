@@ -55,7 +55,46 @@
         "model_requests": { "type": "integer", "minimum": 0 },
         "data_reads": { "type": "integer", "minimum": 0 },
         "max_output_tokens": { "type": "integer", "minimum": 0 },
-        "cost": { "type": "number", "minimum": 0 }
+        "cost": { "type": "number", "minimum": 0 },
+        "diagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stages", "models", "fragments", "fallback_reason", "validation"],
+          "properties": {
+            "stages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "status", "elapsed_ms"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "status": { "enum": ["completed", "failed"] },
+                  "elapsed_ms": { "type": "number", "minimum": 0 }
+                }
+              }
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["operation", "model", "status", "elapsed_ms", "input_tokens", "output_tokens"],
+                "properties": {
+                  "operation": { "type": "string" },
+                  "model": { "type": ["string", "null"] },
+                  "status": { "enum": ["completed", "failed"] },
+                  "elapsed_ms": { "type": "number", "minimum": 0 },
+                  "input_tokens": { "type": ["integer", "null"], "minimum": 0 },
+                  "output_tokens": { "type": ["integer", "null"], "minimum": 0 }
+                }
+              }
+            },
+            "fragments": { "type": "array", "maxItems": 0 },
+            "fallback_reason": { "type": ["string", "null"] },
+            "validation": { "type": "string" }
+          }
+        }
       }
     },
     "checks": {

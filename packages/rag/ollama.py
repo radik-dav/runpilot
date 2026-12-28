@@ -2,7 +2,10 @@
 
 import json
 import math
+from time import perf_counter
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from packages.ai_trace import current_trace
 
 EMBED_MODEL = "nomic-embed-text:latest"
 ANSWER_MODEL = "gemma4:12b"
@@ -18,8 +21,22 @@ def request(path, payload=None, *, timeout=4):
     opener = build_opener(ProxyHandler({}), NoRedirect())
     body = None if payload is None else json.dumps(payload).encode()
     req = Request(f"http://127.0.0.1:11434/api/{path}", body, {"Content-Type": "application/json"})
-    with opener.open(req, timeout=timeout) as response:
-        return json.load(response)
+    trace = current_trace()
+    model = payload.get("model") if payload else None
+    measured = trace is not None and model and path in ("generate", "embed")
+    start = perf_counter()
+    try:
+        with opener.open(req, timeout=timeout) as response:
+            result = json.load(response)
+    except (OSError, ValueError):
+        if measured:
+            trace.model(path, model, start, status="failed")
+        raise
+    if measured:
+        counts = result if isinstance(result, dict) else {}
+        trace.model(path, model, start, input_tokens=counts.get("prompt_eval_count"),
+                    output_tokens=counts.get("eval_count"))
+    return result
 
 
 def local_models():
@@ -46,6 +63,10 @@ def embed(kind, texts):
     return result
 
 
+class InvalidComposition(ValueError):
+    """A model responded with invalid structured output."""
+
+
 def compose(topics, fragments):
     ids = list(fragments)
     result = request("generate", {
@@ -64,5 +85,8 @@ def compose(topics, fragments):
         "options": {"temperature": 0, "num_predict": 96, "num_ctx": 2048},
     }, timeout=25)
     if result["done_reason"] != "stop":
-        raise ValueError("Incomplete model response")
-    return json.loads(result["response"])
+        raise InvalidComposition("Incomplete model response")
+    try:
+        return json.loads(result["response"])
+    except (ValueError, KeyError, TypeError) as error:
+        raise InvalidComposition("Invalid structured response") from error

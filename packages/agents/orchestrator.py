@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from packages.ai_trace import Trace
 from packages.activities.weeks import InvalidInputError, compare_weeks
 from packages.llm.narrator import (
     DisabledNarrator,
@@ -258,6 +259,7 @@ class RunOrchestrator:
 
     def _execute(self, run_id: UUID, source: str, sport: str | None, week: str | None) -> None:
         start = time.monotonic()
+        trace = Trace()
         self._store.update_run(run_id, state="running")
         self._store.append_event(run_id, "started", {"source": source, "sport": sport, "week": week})
 
@@ -266,6 +268,7 @@ class RunOrchestrator:
             self._finish(
                 run_id,
                 start,
+                trace=trace,
                 state="needs_input",
                 outcome="clarification",
                 result=self._result(
@@ -283,11 +286,14 @@ class RunOrchestrator:
             )
             return
 
-        snapshot = self._read_snapshot(run_id, source, sport, week)
+        with trace.stage("snapshot"):
+            snapshot = self._read_snapshot(run_id, source, sport, week)
         if snapshot is None:
+            trace.stages[-1]["status"] = "failed"
             self._finish(
                 run_id,
                 start,
+                trace=trace,
                 state="failed",
                 outcome="unavailable",
                 error_code=ERROR_SOURCE_UNAVAILABLE,
@@ -334,6 +340,7 @@ class RunOrchestrator:
             self._finish(
                 run_id,
                 start,
+                trace=trace,
                 state="failed",
                 outcome="rejected",
                 error_code=ERROR_MIXED_SOURCES,
@@ -353,20 +360,23 @@ class RunOrchestrator:
             return
 
         try:
-            body = compare_weeks(
-                source=source,
-                sport=sport,
-                week=week,
-                profile=snapshot.profile,
-                as_of=snapshot.as_of,
-                coverage=snapshot.coverage,
-                activities=snapshot.activities,
-            )
+            with trace.stage("facts"):
+                body = compare_weeks(
+                    source=source,
+                    sport=sport,
+                    week=week,
+                    profile=snapshot.profile,
+                    as_of=snapshot.as_of,
+                    coverage=snapshot.coverage,
+                    activities=snapshot.activities,
+                )
+                catalog = build_catalog(body)
         except InvalidInputError as exc:
             code = ERROR_INVALID_WEEK if exc.field == "week" else ERROR_INVALID_SPORT
             self._finish(
                 run_id,
                 start,
+                trace=trace,
                 state="failed",
                 outcome="rejected",
                 error_code=code,
@@ -385,13 +395,14 @@ class RunOrchestrator:
             )
             return
 
-        catalog = build_catalog(body)
         self._store.append_event(run_id, "step", {"step": "facts", "dynamics_available": catalog.dynamics_available})
 
         if not catalog.dynamics_available:
+            trace.validation = "no_evidence"
             self._finish(
                 run_id,
                 start,
+                trace=trace,
                 state="partial",
                 outcome="gaps",
                 result=self._result(
@@ -408,7 +419,7 @@ class RunOrchestrator:
             )
             return
 
-        self._publish_answer(run_id, start, source, sport, week, catalog, reads)
+        self._publish_answer(run_id, start, source, sport, week, catalog, reads, trace)
 
     def _read_snapshot(self, run_id: UUID, source: str, sport: str, week: str) -> Snapshot | None:
         try:
@@ -429,6 +440,7 @@ class RunOrchestrator:
         week: str,
         catalog: Catalogue,
         reads: list[dict],
+        trace: Trace,
     ) -> None:
         model_requests = 0
         critic_rejections = 0
@@ -439,6 +451,7 @@ class RunOrchestrator:
         model_version = None
         payload_forbidden: list[str] = []
 
+        fallback_reason = "model_disabled"
         if self.model_enabled:
             payload = build_payload(catalog.facts)
             payload_forbidden = validate_payload(payload)
@@ -446,38 +459,57 @@ class RunOrchestrator:
             while model_requests < self._max_model_requests:
                 remaining = self._budget_s - (time.monotonic() - start)
                 if remaining <= 0:
+                    fallback_reason = "budget_timeout"
                     self._store.append_event(run_id, "warning", {"code": "budget_timeout"})
                     break
+                call_start = time.perf_counter()
                 try:
-                    plan = self._narrator.complete(payload, max_tokens=self._max_output_tokens, timeout_s=remaining)
+                    with trace.stage("generate"):
+                        plan = self._narrator.complete(payload, max_tokens=self._max_output_tokens, timeout_s=remaining)
                 except (ProviderError, ModelTimeout, InvalidModelResponse) as exc:
+                    fallback_reason = ("model_timeout" if isinstance(exc, ModelTimeout) else
+                                       "generation_failed" if isinstance(exc, ProviderError) else "invalid_response")
+                    trace.model("generate", getattr(self._narrator, "model_name", None),
+                                call_start, status="failed", input_tokens=getattr(exc, "input_tokens", None),
+                                output_tokens=getattr(exc, "reported_output_tokens", None))
                     model_requests += 1
                     if isinstance(exc, InvalidModelResponse) and exc.output_tokens:
                         max_output_tokens = max(max_output_tokens, exc.output_tokens)
                     self._store.append_event(run_id, "warning", {"code": "model_failed", "request": model_requests})
                     continue
                 model_requests += 1
+                trace.model("generate", plan.model_version, call_start,
+                            input_tokens=plan.input_tokens, output_tokens=plan.reported_output_tokens)
                 max_output_tokens = max(max_output_tokens, plan.output_tokens)
                 cost += plan.cost
                 plan_dict = {"template": plan.template, "fact_keys": plan.fact_keys, "evidence": plan.evidence}
-                codes = check_plan(plan_dict, catalog, expected_source=source)
+                with trace.stage("validate"):
+                    codes = check_plan(plan_dict, catalog, expected_source=source)
                 if not codes:
+                    trace.validation = "accepted"
                     answer = self._answer_from_plan(catalog, plan, sport=sport, week=week)
                     answer_source = "model"
                     model_version = plan.model_version
                     self._store.append_event(run_id, "step", {"step": "critic", "state": "accepted"})
                     break
+                trace.validation = "rejected"
+                fallback_reason = "validation_failed"
                 critic_rejections += 1
                 self._store.append_event(run_id, "warning", {"code": "critic_rejected", "codes": codes})
 
         if answer is None:
+            trace.fallback_reason = fallback_reason
+            if trace.validation == "not_run":
+                trace.validation = "source_template"
             self._store.append_event(run_id, "step", {"step": "template"})
-            answer = render_template(catalog, sport=sport, week=week)
+            with trace.stage("template"):
+                answer = render_template(catalog, sport=sport, week=week)
             answer_source = "template"
 
         self._finish(
             run_id,
             start,
+            trace=trace,
             state="completed",
             outcome="answer",
             result=self._result(
@@ -560,6 +592,7 @@ class RunOrchestrator:
         start: float,
         *,
         state: str,
+        trace: Trace,
         outcome: str,
         result: Mapping[str, object],
         model_requests: int,
@@ -569,6 +602,7 @@ class RunOrchestrator:
         error_code: str | None = None,
     ) -> None:
         metrics = {
+            "diagnostics": trace.to_dict(),
             "duration_s": round(time.monotonic() - start, 3),
             "model_requests": model_requests,
             "data_reads": data_reads,
