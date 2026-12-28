@@ -1,5 +1,6 @@
 // HTTP-клиент контракта: обзор недель M1 и управление источником M2.
 // delay задерживает запрос недели в браузере и нужен только для проверки гонки.
+import { publicDemo, publicSnapshot, demoEntry } from './public-demo.ts';
 import { SourceError, delayFor, parseDelaySpec, type DelaySpec } from './errors.ts';
 import type {
 	ActivityCard,
@@ -94,7 +95,24 @@ export function createHttpClient({ delay = parseDelaySpec('') }: { delay?: Delay
 	};
 }
 
+async function snapshotResponse<T>(url: string, init: RequestInit): Promise<T> {
+	const data = await publicSnapshot();
+	const path = new URL(url, 'https://runpilot.invalid');
+	const { pathname, searchParams } = path;
+	if (pathname === '/api/v1/calendar' && searchParams.get('source') === 'demo') return data.calendar as T;
+	if (pathname === WEEKS_URL && searchParams.get('source') === 'demo') {
+		return demoEntry(data.weeks[`${searchParams.get('sport')}/${searchParams.get('week')}`]) as T;
+	}
+	if (pathname.startsWith('/api/v1/activities/')) return demoEntry(data.activities[pathname.split('/').at(-1)!]) as T;
+	if (pathname === RUNS_URL && init.method === 'POST' && typeof init.body === 'string') {
+		const query = JSON.parse(init.body);
+		if (query.source === 'demo') return demoEntry(data.runs[`${query.sport}/${query.week}`]) as T;
+	}
+	throw new SourceError({ hint: 'Действие доступно в локальной версии RunPilot.' });
+}
+
 async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
+	if (publicDemo) return snapshotResponse<T>(url, init);
 	let response: Response;
 	try {
 		response = await fetch(url, { cache: 'no-store', ...init });

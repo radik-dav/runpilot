@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { publicDemo } from '../../domain/public-demo.ts';
 	// Панель объяснения недельного объёма (RP-23): запуск, SSE-шаги без скрытых
 	// рассуждений модели, результат с пометкой модель/шаблон, ссылки на занятия и оценка.
 	import { SourceError } from '../../domain/errors.ts';
@@ -71,7 +72,7 @@
 	// Подписка на SSE: шаги накапливаются, после done подтягиваем полный ресурс запуска.
 	$effect(() => {
 		const id = runId;
-		if (id === null) return;
+		if (id === null || publicDemo) return;
 		const stream = new EventSource(`/api/v1/runs/${id}/events`);
 
 		const handle = (event: MessageEvent) => {
@@ -126,7 +127,15 @@
 		feedbackError = null;
 		chooseReason = false;
 		try {
+			const requestedWeek = week;
+			const requestedSport = sport;
 			const response = await client.createRun({ source, sport, week });
+			if (requestedWeek !== week || requestedSport !== sport || phase !== 'starting') return;
+			if (publicDemo) {
+				run = response.run;
+				phase = 'ready';
+				return;
+			}
 			runId = response.run.id;
 			phase = 'streaming';
 		} catch (error) {
@@ -275,7 +284,7 @@
 				</dl>
 			{/if}
 
-			{#if run.state === 'completed'}
+			{#if run.state === 'completed' && !publicDemo}
 				<div class="feedback">
 					<span class="feedback__title" id="feedback-title">Оценка ответа</span>
 					<div class="feedback__actions" role="group" aria-labelledby="feedback-title">

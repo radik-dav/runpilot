@@ -1,6 +1,6 @@
 # RunPilot
 
-[English](README.en.md) · [CI](https://github.com/radik-dav/runpilot/actions/workflows/ci.yml)
+[Открыть публичное демо](https://radik-dav.github.io/runpilot/) · [English](README.en.md) · [CI](https://github.com/radik-dav/runpilot/actions/workflows/ci.yml)
 
 ![RunPilot — AI-ассистент для анализа тренировок](docs/images/runpilot-cover.png)
 
@@ -31,7 +31,9 @@ flowchart LR
 
 ## Демонстрация
 
-[Видео демонстрации — 38 секунд](docs/images/demo.mp4) · [Демо локальной Gemma](docs/images/demo-local-model.mp4) · [Ответ по регламенту](docs/images/demo-rules.png)
+Публичное демо открывается без регистрации. Доступны синтетические тренировки, шаблонные объяснения и ответы с цитатами из демонстрационных регламентов.
+
+[Видео публичного демо с паузами — 54 секунды](docs/images/demo-public.mp4) · [Демо локальной Gemma](docs/images/demo-local-model.mp4) · [Ответ по регламенту](docs/images/demo-rules.png)
 
 ![Сравнение недель в деморежиме](docs/images/demo-weeks.png)
 

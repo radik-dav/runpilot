@@ -2,7 +2,7 @@
 
 RunPilot is a local sports analytics assistant for runners and cyclists. It compares training weeks, explains changes using links to activities, and imports Garmin history through a read-only MCP connector. The demo uses synthetic data and runs without accounts or keys.
 
-[Demo video](docs/images/demo.mp4) · [Local Gemma demo](docs/images/demo-local-model.mp4) · [Screenshots and Russian README](README.md) · [GitHub Actions](https://github.com/radik-dav/runpilot/actions)
+[Open the public demo](https://radik-dav.github.io/runpilot/) · [Public demo video](docs/images/demo-public.mp4) · [Local Gemma demo](docs/images/demo-local-model.mp4) · [Screenshots and Russian README](README.md) · [GitHub Actions](https://github.com/radik-dav/runpilot/actions)
 
 ## Run the demo
 
