@@ -69,8 +69,13 @@ export function createController(
 				typeof week !== 'string' || !isMonday(week) || addDays(week, 0) !== week || (index > 0 && addDays(calendar.weeks[index - 1], -7) !== week))) {
 				throw new SourceError({ hint: 'Не удалось прочитать календарь профиля. Повторите попытку.' });
 			}
-			snap.weeks = calendar.weeks;
-			snap.week = resolveWeek(snap.week, calendar.weeks, keepWeek);
+			const configuredDemoWeek = calendar.demo_week;
+			const demoWeek = snap.source === 'demo' && typeof configuredDemoWeek === 'string'
+				&& isMonday(configuredDemoWeek) && addDays(configuredDemoWeek, 0) === configuredDemoWeek
+				&& configuredDemoWeek <= calendar.weeks[0] ? configuredDemoWeek : null;
+			snap.weeks = demoWeek && !calendar.weeks.includes(demoWeek)
+				? [...calendar.weeks, demoWeek] : calendar.weeks;
+			snap.week = resolveWeek(snap.week ?? demoWeek, snap.weeks, keepWeek);
 			emit();
 			const body = await loader.load({ source: snap.source, sport: snap.sport, week: snap.week ?? '' });
 			if (id !== sequence) return;

@@ -36,6 +36,7 @@ from apps.api.errors import (
 from apps.api.rules import router as rules_router
 from apps.api.runs import feedback_resource, iter_run_events, run_resource
 from apps.api.sources import (
+    DEMO_EXAMPLE_WEEK,
     DEMO_PROFILE,
     DEMO_SOURCE,
     SUPPORTED_PROVIDERS,
@@ -262,12 +263,15 @@ def create_app(
         zone = DEMO_PROFILE["timezone"] if source == DEMO_SOURCE else profile_timezone()
         local_day = now.astimezone(ZoneInfo(zone)).date()
         monday = local_day - timedelta(days=local_day.weekday())
-        return {
+        result = {
             "source": source,
             "timezone": zone,
             "as_of": format_utc(now),
             "weeks": [(monday - timedelta(weeks=i)).isoformat() for i in range(1, 53)],
         }
+        if source == DEMO_SOURCE and monday > DEMO_EXAMPLE_WEEK:
+            result["demo_week"] = DEMO_EXAMPLE_WEEK.isoformat()
+        return result
 
     @app.get(WEEKS_PATH)
     def weeks(

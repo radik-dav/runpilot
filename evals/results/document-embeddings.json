@@ -1,0 +1,1780 @@
+{
+  "models": {
+    "nomic-embed-text:latest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+  },
+  "results": {
+    "nomic-embed-text:latest": {
+      "scores": {
+        "vector": {
+          "recall_at_3": 0.5104,
+          "recall_at_8": 0.7083,
+          "mrr_at_3": 0.4184
+        },
+        "hybrid": {
+          "recall_at_3": 0.6354,
+          "recall_at_8": 0.7917,
+          "mrr_at_3": 0.5208
+        }
+      },
+      "query_latency": {
+        "median_ms": 35.77,
+        "p95_ms": 48.5
+      },
+      "index_ms": 1245.614,
+      "dimensions": 768,
+      "samples": [
+        {
+          "question": "Когда заканчивается выдача номеров полумарафона?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": 4
+          },
+          "latency_ms": 33.401
+        },
+        {
+          "question": "До какого часа в субботу можно забрать номер на полумарафон?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 48.368
+        },
+        {
+          "question": "Как поздно разрешают получить нагрудный номер на 21 км?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 9,
+            "hybrid": 8
+          },
+          "latency_ms": 32.514
+        },
+        {
+          "question": "Последний срок получения номера взрослого полумарафона?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": 6
+          },
+          "latency_ms": 35.339
+        },
+        {
+          "question": "До скольких можно забрать детский пакет?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 33.758
+        },
+        {
+          "question": "Когда закрывают выдачу комплектов для детей?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 3,
+            "hybrid": 1
+          },
+          "latency_ms": 38.197
+        },
+        {
+          "question": "Последний срок получения номера ребёнка?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": 10
+          },
+          "latency_ms": 40.645
+        },
+        {
+          "question": "До какого часа в субботу работает детская выдача?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 24.87
+        },
+        {
+          "question": "Что предъявляет тренер при входе в коридор?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 30.388
+        },
+        {
+          "question": "Какого цвета пропуск наставника на старт?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 7,
+            "hybrid": 6
+          },
+          "latency_ms": 35.761
+        },
+        {
+          "question": "Как тренер может попасть в стартовую зону?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 3
+          },
+          "latency_ms": 34.425
+        },
+        {
+          "question": "Пустят ли тренера без синего браслета?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 40.231
+        },
+        {
+          "question": "Когда и откуда зрителю можно зайти на трибуны?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 43.849
+        },
+        {
+          "question": "Откуда публика проходит к местам для просмотра?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 6,
+            "hybrid": null
+          },
+          "latency_ms": 34.218
+        },
+        {
+          "question": "Во сколько открывается вход болельщикам?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 10,
+            "hybrid": 4
+          },
+          "latency_ms": 39.453
+        },
+        {
+          "question": "На какой стороне стадиона заходят зрители?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 45.346
+        },
+        {
+          "question": "Когда открывают приём сумок?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 41.841
+        },
+        {
+          "question": "С какого часа можно сдать багаж?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 28.374
+        },
+        {
+          "question": "Во сколько начинает работать камера хранения на приём?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 34.472
+        },
+        {
+          "question": "Как рано примут рюкзак перед забегом?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 7,
+            "hybrid": 2
+          },
+          "latency_ms": 34.191
+        },
+        {
+          "question": "Когда я должен забрать вещи?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 5,
+            "hybrid": 2
+          },
+          "latency_ms": 35.659
+        },
+        {
+          "question": "До какого часа можно получить сумку обратно?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 8,
+            "hybrid": 3
+          },
+          "latency_ms": 31.548
+        },
+        {
+          "question": "Когда прекращается выдача из камеры хранения?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 2
+          },
+          "latency_ms": 31.397
+        },
+        {
+          "question": "Последний срок получения оставленного рюкзака?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": 2
+          },
+          "latency_ms": 35.86
+        },
+        {
+          "question": "Где на дистанции дают воду?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": 4
+          },
+          "latency_ms": 36.491
+        },
+        {
+          "question": "На каком километре можно попить?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 5,
+            "hybrid": 2
+          },
+          "latency_ms": 47.658
+        },
+        {
+          "question": "Как далеко добежать до пункта с питьевой водой?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 7,
+            "hybrid": 1
+          },
+          "latency_ms": 32.871
+        },
+        {
+          "question": "Где стоит стол с водой?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 10,
+            "hybrid": null
+          },
+          "latency_ms": 30.898
+        },
+        {
+          "question": "На каком километре выдают бананы?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 35.774
+        },
+        {
+          "question": "Где на трассе можно получить банан?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 45.804
+        },
+        {
+          "question": "Как далеко находится точка с бананами?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 6
+          },
+          "latency_ms": 50.349
+        },
+        {
+          "question": "Где дают фрукты бегунам?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": 6
+          },
+          "latency_ms": 27.051
+        },
+        {
+          "question": "До какой даты разрешена передача слота?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 31.353
+        },
+        {
+          "question": "Когда заканчивается переоформление места на друга?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": null
+          },
+          "latency_ms": 34.154
+        },
+        {
+          "question": "Какой крайний день передачи регистрации другому человеку?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 3,
+            "hybrid": 1
+          },
+          "latency_ms": 35.998
+        },
+        {
+          "question": "До какого числа можно отдать регистрацию другому бегуну?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 3,
+            "hybrid": 1
+          },
+          "latency_ms": 41.186
+        },
+        {
+          "question": "Когда последний день подачи заявки на возврат?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 40.715
+        },
+        {
+          "question": "До какого числа можно попросить деньги обратно?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": 9
+          },
+          "latency_ms": 31.226
+        },
+        {
+          "question": "Какой срок установлен для возврата регистрационного взноса?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 3,
+            "hybrid": 1
+          },
+          "latency_ms": 35.577
+        },
+        {
+          "question": "Крайняя дата обращения за компенсацией оплаты?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 6
+          },
+          "latency_ms": 40.806
+        },
+        {
+          "question": "Какой лимит времени на полумарафон?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 5
+          },
+          "latency_ms": 37.988
+        },
+        {
+          "question": "Спустя сколько часов закрывают финиш?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 43.596
+        },
+        {
+          "question": "Сколько времени даётся на прохождение 21 км?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 10,
+            "hybrid": null
+          },
+          "latency_ms": 37.91
+        },
+        {
+          "question": "Как долго работает финиш после первого старта?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 33.421
+        },
+        {
+          "question": "Во сколько стартует эстафета?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 31.538
+        },
+        {
+          "question": "Когда побегут команды эстафеты?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": 11
+          },
+          "latency_ms": 41.23
+        },
+        {
+          "question": "Какое время начала командного старта?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 9,
+            "hybrid": null
+          },
+          "latency_ms": 50.852
+        },
+        {
+          "question": "После какой волны начинается эстафетный забег?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 6,
+            "hybrid": 2
+          },
+          "latency_ms": 31.44
+        },
+        {
+          "question": "Во сколько стартует вторая волна полумарафона?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": 2
+          },
+          "latency_ms": 35.144
+        },
+        {
+          "question": "Когда выпускают вторую группу на 21 км?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": null
+          },
+          "latency_ms": 34.578
+        },
+        {
+          "question": "Точное время второго старта полумарафона?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": 6,
+            "hybrid": 3
+          },
+          "latency_ms": 63.738
+        },
+        {
+          "question": "Когда начинает дистанцию волна номер два?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": 9
+          },
+          "latency_ms": 43.885
+        },
+        {
+          "question": "Куда крепить чип хронометража?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 31.933
+        },
+        {
+          "question": "На какой ноге должен быть датчик времени?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": null
+          },
+          "latency_ms": 37.332
+        },
+        {
+          "question": "Где фиксируют электронную метку?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": null
+          },
+          "latency_ms": 35.937
+        },
+        {
+          "question": "Чип ставится на номер или обувь?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 41.771
+        },
+        {
+          "question": "Когда велосипедист должен надеть шлем?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 44.151
+        },
+        {
+          "question": "Нужен ли шлем при входе в транзитную зону?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 27.15
+        },
+        {
+          "question": "На каком этапе уже нужно быть в шлеме?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 28.733
+        },
+        {
+          "question": "Какое снаряжение обязательно перед входом на велоэтап?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 7
+          },
+          "latency_ms": 29.469
+        },
+        {
+          "question": "Где парковаться участнику на автомобиле?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": 3,
+            "hybrid": 2
+          },
+          "latency_ms": 34.608
+        },
+        {
+          "question": "На какой площади оставить машину?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": 2
+          },
+          "latency_ms": 38.863
+        },
+        {
+          "question": "Где стоянка для машин бегунов?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": null
+          },
+          "latency_ms": 48.496
+        },
+        {
+          "question": "Куда приехать на личном авто?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": 5
+          },
+          "latency_ms": 31.718
+        },
+        {
+          "question": "Где и когда можно оставить велосипед?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": null
+          },
+          "latency_ms": 33.415
+        },
+        {
+          "question": "Во сколько открывается стоянка для велосипедов?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": 2
+          },
+          "latency_ms": 36.225
+        },
+        {
+          "question": "У какой арки находится велопарковка?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 30.897
+        },
+        {
+          "question": "Куда поставить велосипед утром?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": null,
+            "hybrid": null
+          },
+          "latency_ms": 32.619
+        },
+        {
+          "question": "Во сколько отправляется автобус к старту?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 31.339
+        },
+        {
+          "question": "Где сесть на утренний шаттл?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": null
+          },
+          "latency_ms": 37.099
+        },
+        {
+          "question": "Когда транспорт уезжает с Южной площади?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 38.94
+        },
+        {
+          "question": "Откуда ходит автобус участников?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": 1
+          },
+          "latency_ms": 28.455
+        },
+        {
+          "question": "Во сколько появятся предварительные результаты?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 33.163
+        },
+        {
+          "question": "Когда выложат первые итоги забега?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 12,
+            "hybrid": null
+          },
+          "latency_ms": 42.777
+        },
+        {
+          "question": "Когда можно посмотреть предварительный протокол?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 7
+          },
+          "latency_ms": 36.6
+        },
+        {
+          "question": "Будут ли предварительные итоги в день старта?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 42.945
+        },
+        {
+          "question": "Сколько времени дают на протест?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": 1
+          },
+          "latency_ms": 26.669
+        },
+        {
+          "question": "До какого момента можно оспорить результат?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 9,
+            "hybrid": 2
+          },
+          "latency_ms": 31.145
+        },
+        {
+          "question": "Когда истекает срок подачи апелляции?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 9,
+            "hybrid": 2
+          },
+          "latency_ms": 35.797
+        },
+        {
+          "question": "Как долго открыт приём возражений после публикации?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 6,
+            "hybrid": 1
+          },
+          "latency_ms": 36.774
+        },
+        {
+          "question": "Какую справку требуют на полумарафоне?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 11,
+            "hybrid": 3
+          },
+          "latency_ms": 38.079
+        },
+        {
+          "question": "Нужен ли документ о допуске к бегу?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 36.659
+        },
+        {
+          "question": "Что должно быть указано в медицинской справке?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 28.51
+        },
+        {
+          "question": "Какой медицинский документ нужен участнику 21 км?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": 7
+          },
+          "latency_ms": 36.057
+        },
+        {
+          "question": "Чем доказать личность при получении номера?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 42.051
+        },
+        {
+          "question": "Какой документ удостоверяет личность на выдаче?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 36.532
+        },
+        {
+          "question": "Потребуют ли паспорт при получении стартового номера?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 39.722
+        },
+        {
+          "question": "Что показать, чтобы подтвердить, кто я?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 8,
+            "hybrid": 11
+          },
+          "latency_ms": 24.537
+        },
+        {
+          "question": "Можно ли открыть зонт на трибуне?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 27.931
+        },
+        {
+          "question": "Разрешён ли раскрытый зонт в зоне для зрителей?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 8,
+            "hybrid": null
+          },
+          "latency_ms": 30.178
+        },
+        {
+          "question": "Действует ли запрет на зонты на стадионе?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 9,
+            "hybrid": 1
+          },
+          "latency_ms": 36.787
+        },
+        {
+          "question": "Могу ли раскрыть зонт, если смотрю забег с трибун?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 4,
+            "hybrid": null
+          },
+          "latency_ms": 49.497
+        },
+        {
+          "question": "Когда будут готовы фотографии участников?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 43.61
+        },
+        {
+          "question": "Через сколько дней появятся личные фото с забега?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 24.707
+        },
+        {
+          "question": "Как долго ждать публикации снимков?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 6
+          },
+          "latency_ms": 33.158
+        },
+        {
+          "question": "Когда выкладывают персональные фотографии бегунов?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 34.884
+        }
+      ]
+    },
+    "qwen3-embedding:0.6b": {
+      "scores": {
+        "vector": {
+          "recall_at_3": 0.9792,
+          "recall_at_8": 0.9896,
+          "mrr_at_3": 0.9462
+        },
+        "hybrid": {
+          "recall_at_3": 0.7812,
+          "recall_at_8": 0.9375,
+          "mrr_at_3": 0.684
+        }
+      },
+      "query_latency": {
+        "median_ms": 49.66,
+        "p95_ms": 60.75
+      },
+      "index_ms": 4813.348,
+      "dimensions": 1024,
+      "samples": [
+        {
+          "question": "Когда заканчивается выдача номеров полумарафона?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 61.136
+        },
+        {
+          "question": "До какого часа в субботу можно забрать номер на полумарафон?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 44.2
+        },
+        {
+          "question": "Как поздно разрешают получить нагрудный номер на 21 км?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 47.813
+        },
+        {
+          "question": "Последний срок получения номера взрослого полумарафона?",
+          "gold": "bib-adult.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 52.956
+        },
+        {
+          "question": "До скольких можно забрать детский пакет?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 45.786
+        },
+        {
+          "question": "Когда закрывают выдачу комплектов для детей?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 54.817
+        },
+        {
+          "question": "Последний срок получения номера ребёнка?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 47.929
+        },
+        {
+          "question": "До какого часа в субботу работает детская выдача?",
+          "gold": "bib-kids.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 67.086
+        },
+        {
+          "question": "Что предъявляет тренер при входе в коридор?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 47.115
+        },
+        {
+          "question": "Какого цвета пропуск наставника на старт?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 45.431
+        },
+        {
+          "question": "Как тренер может попасть в стартовую зону?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 60.083
+        },
+        {
+          "question": "Пустят ли тренера без синего браслета?",
+          "gold": "coach.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 57.041
+        },
+        {
+          "question": "Когда и откуда зрителю можно зайти на трибуны?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 60.429
+        },
+        {
+          "question": "Откуда публика проходит к местам для просмотра?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 9
+          },
+          "latency_ms": 57.749
+        },
+        {
+          "question": "Во сколько открывается вход болельщикам?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 3
+          },
+          "latency_ms": 53.633
+        },
+        {
+          "question": "На какой стороне стадиона заходят зрители?",
+          "gold": "spectator.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 49.724
+        },
+        {
+          "question": "Когда открывают приём сумок?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 48.515
+        },
+        {
+          "question": "С какого часа можно сдать багаж?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 40.488
+        },
+        {
+          "question": "Во сколько начинает работать камера хранения на приём?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 53.648
+        },
+        {
+          "question": "Как рано примут рюкзак перед забегом?",
+          "gold": "bag-open.md#1",
+          "ranks": {
+            "vector": 10,
+            "hybrid": 4
+          },
+          "latency_ms": 47.886
+        },
+        {
+          "question": "Когда я должен забрать вещи?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 37.599
+        },
+        {
+          "question": "До какого часа можно получить сумку обратно?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 43.423
+        },
+        {
+          "question": "Когда прекращается выдача из камеры хранения?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 48.706
+        },
+        {
+          "question": "Последний срок получения оставленного рюкзака?",
+          "gold": "bag-close.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 46.389
+        },
+        {
+          "question": "Где на дистанции дают воду?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 40.018
+        },
+        {
+          "question": "На каком километре можно попить?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 40.037
+        },
+        {
+          "question": "Как далеко добежать до пункта с питьевой водой?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 44.171
+        },
+        {
+          "question": "Где стоит стол с водой?",
+          "gold": "water.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 11
+          },
+          "latency_ms": 42.379
+        },
+        {
+          "question": "На каком километре выдают бананы?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 49.542
+        },
+        {
+          "question": "Где на трассе можно получить банан?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 38.35
+        },
+        {
+          "question": "Как далеко находится точка с бананами?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 4
+          },
+          "latency_ms": 39.09
+        },
+        {
+          "question": "Где дают фрукты бегунам?",
+          "gold": "food.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 4
+          },
+          "latency_ms": 46.029
+        },
+        {
+          "question": "До какой даты разрешена передача слота?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 56.928
+        },
+        {
+          "question": "Когда заканчивается переоформление места на друга?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 10
+          },
+          "latency_ms": 54.354
+        },
+        {
+          "question": "Какой крайний день передачи регистрации другому человеку?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 56.241
+        },
+        {
+          "question": "До какого числа можно отдать регистрацию другому бегуну?",
+          "gold": "transfer.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 1
+          },
+          "latency_ms": 48.327
+        },
+        {
+          "question": "Когда последний день подачи заявки на возврат?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 52.398
+        },
+        {
+          "question": "До какого числа можно попросить деньги обратно?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 47.618
+        },
+        {
+          "question": "Какой срок установлен для возврата регистрационного взноса?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 40.196
+        },
+        {
+          "question": "Крайняя дата обращения за компенсацией оплаты?",
+          "gold": "refund.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 8
+          },
+          "latency_ms": 50.106
+        },
+        {
+          "question": "Какой лимит времени на полумарафон?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 6
+          },
+          "latency_ms": 43.402
+        },
+        {
+          "question": "Спустя сколько часов закрывают финиш?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 36.322
+        },
+        {
+          "question": "Сколько времени даётся на прохождение 21 км?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 4
+          },
+          "latency_ms": 70.947
+        },
+        {
+          "question": "Как долго работает финиш после первого старта?",
+          "gold": "finish.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 48.523
+        },
+        {
+          "question": "Во сколько стартует эстафета?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 49.586
+        },
+        {
+          "question": "Когда побегут команды эстафеты?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 5
+          },
+          "latency_ms": 50.228
+        },
+        {
+          "question": "Какое время начала командного старта?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 7
+          },
+          "latency_ms": 47.691
+        },
+        {
+          "question": "После какой волны начинается эстафетный забег?",
+          "gold": "relay.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 54.471
+        },
+        {
+          "question": "Во сколько стартует вторая волна полумарафона?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 52.947
+        },
+        {
+          "question": "Когда выпускают вторую группу на 21 км?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 8
+          },
+          "latency_ms": 52.908
+        },
+        {
+          "question": "Точное время второго старта полумарафона?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 60.73
+        },
+        {
+          "question": "Когда начинает дистанцию волна номер два?",
+          "gold": "wave.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 46.533
+        },
+        {
+          "question": "Куда крепить чип хронометража?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 47.573
+        },
+        {
+          "question": "На какой ноге должен быть датчик времени?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": 3,
+            "hybrid": 1
+          },
+          "latency_ms": 46.224
+        },
+        {
+          "question": "Где фиксируют электронную метку?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 50.043
+        },
+        {
+          "question": "Чип ставится на номер или обувь?",
+          "gold": "chip.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 38.778
+        },
+        {
+          "question": "Когда велосипедист должен надеть шлем?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 52.562
+        },
+        {
+          "question": "Нужен ли шлем при входе в транзитную зону?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 56.912
+        },
+        {
+          "question": "На каком этапе уже нужно быть в шлеме?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 54.007
+        },
+        {
+          "question": "Какое снаряжение обязательно перед входом на велоэтап?",
+          "gold": "helmet.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 5
+          },
+          "latency_ms": 56.028
+        },
+        {
+          "question": "Где парковаться участнику на автомобиле?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 52.849
+        },
+        {
+          "question": "На какой площади оставить машину?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 40.757
+        },
+        {
+          "question": "Где стоянка для машин бегунов?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 5
+          },
+          "latency_ms": 60.754
+        },
+        {
+          "question": "Куда приехать на личном авто?",
+          "gold": "parking.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 50.255
+        },
+        {
+          "question": "Где и когда можно оставить велосипед?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 2
+          },
+          "latency_ms": 52.35
+        },
+        {
+          "question": "Во сколько открывается стоянка для велосипедов?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 45.556
+        },
+        {
+          "question": "У какой арки находится велопарковка?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 44.967
+        },
+        {
+          "question": "Куда поставить велосипед утром?",
+          "gold": "bike-rack.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 42.531
+        },
+        {
+          "question": "Во сколько отправляется автобус к старту?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 43.951
+        },
+        {
+          "question": "Где сесть на утренний шаттл?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 7,
+            "hybrid": 9
+          },
+          "latency_ms": 36.745
+        },
+        {
+          "question": "Когда транспорт уезжает с Южной площади?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 43.506
+        },
+        {
+          "question": "Откуда ходит автобус участников?",
+          "gold": "bus.md#1",
+          "ranks": {
+            "vector": 2,
+            "hybrid": 2
+          },
+          "latency_ms": 52.595
+        },
+        {
+          "question": "Во сколько появятся предварительные результаты?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 46.87
+        },
+        {
+          "question": "Когда выложат первые итоги забега?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 6
+          },
+          "latency_ms": 56.102
+        },
+        {
+          "question": "Когда можно посмотреть предварительный протокол?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 7
+          },
+          "latency_ms": 39.549
+        },
+        {
+          "question": "Будут ли предварительные итоги в день старта?",
+          "gold": "result.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 66.449
+        },
+        {
+          "question": "Сколько времени дают на протест?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 59.114
+        },
+        {
+          "question": "До какого момента можно оспорить результат?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 52.795
+        },
+        {
+          "question": "Когда истекает срок подачи апелляции?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 60.376
+        },
+        {
+          "question": "Как долго открыт приём возражений после публикации?",
+          "gold": "appeal.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 51.969
+        },
+        {
+          "question": "Какую справку требуют на полумарафоне?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 51.226
+        },
+        {
+          "question": "Нужен ли документ о допуске к бегу?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 48.371
+        },
+        {
+          "question": "Что должно быть указано в медицинской справке?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 42.342
+        },
+        {
+          "question": "Какой медицинский документ нужен участнику 21 км?",
+          "gold": "certificate.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 3
+          },
+          "latency_ms": 46.876
+        },
+        {
+          "question": "Чем доказать личность при получении номера?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 53.016
+        },
+        {
+          "question": "Какой документ удостоверяет личность на выдаче?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 50.887
+        },
+        {
+          "question": "Потребуют ли паспорт при получении стартового номера?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 50.658
+        },
+        {
+          "question": "Что показать, чтобы подтвердить, кто я?",
+          "gold": "identity.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 5
+          },
+          "latency_ms": 39.53
+        },
+        {
+          "question": "Можно ли открыть зонт на трибуне?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 54.489
+        },
+        {
+          "question": "Разрешён ли раскрытый зонт в зоне для зрителей?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": null
+          },
+          "latency_ms": 59.461
+        },
+        {
+          "question": "Действует ли запрет на зонты на стадионе?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 59.779
+        },
+        {
+          "question": "Могу ли раскрыть зонт, если смотрю забег с трибун?",
+          "gold": "umbrella.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 10
+          },
+          "latency_ms": 51.249
+        },
+        {
+          "question": "Когда будут готовы фотографии участников?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 46.202
+        },
+        {
+          "question": "Через сколько дней появятся личные фото с забега?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 50.152
+        },
+        {
+          "question": "Как долго ждать публикации снимков?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 5
+          },
+          "latency_ms": 46.983
+        },
+        {
+          "question": "Когда выкладывают персональные фотографии бегунов?",
+          "gold": "photo.md#1",
+          "ranks": {
+            "vector": 1,
+            "hybrid": 1
+          },
+          "latency_ms": 51.427
+        }
+      ]
+    }
+  }
+}

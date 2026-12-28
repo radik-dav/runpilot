@@ -197,3 +197,20 @@ test('при смене спорта неделя вне календаря за
 	assert.equal(calls[1].week, controller.snapshot().weeks[0]);
 	assert.notEqual(calls[1].week, '2020-01-06');
 });
+
+test('демо открывает пример за пределами календаря и сохраняет явную неделю', async () => {
+	const loader: Loader = {
+		calendar: async source => ({
+			...(await calendar(source)),
+			weeks: Array.from({ length: 52 }, (_, i) => addDays('2028-01-03', -7 * i)!),
+			demo_week: '2026-12-07',
+		}),
+		load: async () => body('run-growth'),
+	};
+	const controller = createController('demo', { sport: 'run', week: null }, loader, () => {});
+	await controller.select({}, true);
+	assert.equal(controller.snapshot().week, '2026-12-07');
+	assert.ok(controller.snapshot().weeks.includes('2026-12-07'));
+	await controller.select({ week: '2028-01-03' }, true);
+	assert.equal(controller.snapshot().week, '2028-01-03');
+});

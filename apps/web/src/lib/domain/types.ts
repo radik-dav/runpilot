@@ -88,6 +88,7 @@ export interface CalendarResponse {
 	timezone: string;
 	as_of: string;
 	weeks: string[];
+	demo_week?: string;
 }
 export type SyncState = 'running' | 'complete' | 'partial' | 'failed' | 'interrupted';
 
