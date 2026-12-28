@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { publicDemo, publicSnapshot, answerPublicRules, publicRuleUrl } from '../../domain/public-demo.ts';
 	import { onMount } from 'svelte';
 
 	type Race = { id: string; title: string; revisions: string[] };
@@ -34,9 +35,10 @@
 	async function loadCatalog(signal?: AbortSignal) {
 		catalogError = false;
 		try {
-			const response = await fetch('/api/v1/rules', { signal });
-			if (!response.ok) throw new Error();
-			const data = await response.json();
+			const data = publicDemo ? (await publicSnapshot()).catalog : await fetch('/api/v1/rules', { signal }).then(response => {
+				if (!response.ok) throw new Error();
+				return response.json();
+			});
 			races = data.races;
 			race = data.races[0]?.id ?? '';
 			today = data.today;
@@ -70,14 +72,15 @@
 		active = request;
 		pending = true;
 		try {
-			const response = await fetch('/api/v1/rules/answer', {
+			const data: Answer = publicDemo ? await answerPublicRules(race, asOf, question) : await fetch('/api/v1/rules/answer', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ race, question, as_of: asOf || null }),
 				signal: request.signal
+			}).then(response => {
+				if (!response.ok) throw new Error();
+				return response.json();
 			});
-			if (!response.ok) throw new Error();
-			const data: Answer = await response.json();
 			if (active === request) answer = data;
 		} catch {
 			if (active === request) error = true;
@@ -122,7 +125,7 @@
 				</label>
 			</div>
 			{#if revision}
-				<a class="revision" target="_blank" rel="noopener" href="/api/v1/rules/{race}/{revision}">
+				<a class="revision" target="_blank" rel="noopener" href={publicDemo ? publicRuleUrl(race, revision) : `/api/v1/rules/${race}/${revision}`}>
 					Регламент от {formatDate(revision)} ↗
 				</a>
 			{:else}
