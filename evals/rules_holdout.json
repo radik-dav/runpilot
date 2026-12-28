@@ -1,0 +1,22 @@
+[
+  {"race":"river","date":"2026-10-02","question":"Когда закрывается пункт выдачи стартовых номеров?","status":"answered","ids":["pickup-time-1"]},
+  {"race":"river","date":"2026-09-30","question":"До какого часа работает выдача стартовых номеров?","status":"answered","ids":["pickup-time-1"]},
+  {"race":"forest","date":"2026-10-02","question":"Возможно ли забрать стартовый номер утром перед бегом?","status":"answered","ids":["pickup-time-1"]},
+  {"race":"forest","date":"2026-10-02","question":"Нужна ли расписка при получении номера?","status":"answered","ids":["pickup-docs-1"]},
+  {"race":"river","date":"2026-10-02","question":"Какой документ нужен для получения номера?","status":"answered","ids":["pickup-docs-1"]},
+  {"race":"river","date":"2026-10-02","question":"Когда начинается полумарафон?","status":"answered","ids":["start-1"]},
+  {"race":"forest","date":"2026-10-02","question":"Во сколько старт трейла?","status":"answered","ids":["start-1"]},
+  {"race":"river","date":"2026-10-02","question":"Когда откроют камеру хранения и до какого времени забрать сумку?","status":"answered","ids":["bag-1"]},
+  {"race":"forest","date":"2026-10-02","question":"Можно ли передать слот другу?","status":"answered","ids":["transfer-1"]},
+  {"race":"river","date":"2026-10-02","question":"Когда выдают номер и какие документы потребуются?","status":"answered","ids":["pickup-time-1","pickup-docs-1"]},
+  {"race":"river","date":"2026-10-02","question":"Сколько стоит регистрация?","status":"unanswered","ids":[]},
+  {"race":"forest","date":"2026-10-02","question":"Есть ли на маршруте пункты воды?","status":"unanswered","ids":[]},
+  {"race":"river","date":"2026-10-02","question":"Могу ли я перенести участие на следующий год?","status":"unanswered","ids":[]},
+  {"race":"forest","date":"2026-10-02","question":"Какой номер телефона организатора?","status":"unanswered","ids":[]},
+  {"race":"river","date":"2026-10-02","question":"Можно ли получить номер по доверенности?","status":"unanswered","ids":[]},
+  {"race":"forest","date":"2026-10-02","question":"Как получить возврат денег за слот?","status":"unanswered","ids":[]},
+  {"race":"river","date":"2026-10-02","question":"Когда выдают номер и где парковка?","status":"partial","ids":["pickup-time-1"]},
+  {"race":"forest","date":"2026-10-02","question":"Время старта и будет ли питание?","status":"partial","ids":["start-1"]},
+  {"race":"river","date":"2026-10-02","question":"Какие документы и нужна ли медицинская справка?","status":"partial","ids":["pickup-docs-1"]},
+  {"race":"forest","date":"2026-06-30","question":"Во сколько начинается трейл?","status":"unanswered","ids":[]}
+]
