@@ -1,4 +1,6 @@
 <script lang="ts">
+	import AiDiagnostics from '../AiDiagnostics.svelte';
+	import type { AiTrace } from '../../domain/types.ts';
 	import { publicDemo } from '../../domain/public-demo.ts';
 	// Панель объяснения недельного объёма (RP-23): запуск, SSE-шаги без скрытых
 	// рассуждений модели, результат с пометкой модель/шаблон, ссылки на занятия и оценка.
@@ -282,6 +284,10 @@
 						</div>
 					{/each}
 				</dl>
+			{/if}
+
+			{#if run.metrics.diagnostics}
+				<AiDiagnostics trace={run.metrics.diagnostics as AiTrace} />
 			{/if}
 
 			{#if run.state === 'completed' && !publicDemo}

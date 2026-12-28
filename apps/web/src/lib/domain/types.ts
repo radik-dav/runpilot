@@ -254,3 +254,18 @@ export interface FeedbackResponse {
 	schema_version: string;
 	feedback: RunFeedback;
 }
+
+export interface AiTrace {
+	stages: { name: string; elapsed_ms: number; status: 'completed' | 'failed' }[];
+	models: {
+		operation: string;
+		model: string | null;
+		elapsed_ms: number;
+		status: 'completed' | 'failed';
+		input_tokens: number | null;
+		output_tokens: number | null;
+	}[];
+	fragments: { ref: string; rank: number; selected: boolean; sent_to_model?: boolean }[];
+	fallback_reason: string | null;
+	validation: string;
+}

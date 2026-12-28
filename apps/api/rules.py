@@ -43,6 +43,7 @@ def answer(body: Question):
         result = rules.answer(body.race, body.as_of or today(), body.question, use_model=slot)
         if enabled and not slot and result["citations"]:
             result["fallback"] = True
+            result["diagnostics"]["fallback_reason"] = "model_busy"
         return result
     finally:
         if slot:

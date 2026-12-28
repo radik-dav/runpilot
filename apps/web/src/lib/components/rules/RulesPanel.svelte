@@ -1,4 +1,6 @@
 <script lang="ts">
+	import AiDiagnostics from '../AiDiagnostics.svelte';
+	import type { AiTrace } from '../../domain/types.ts';
 	import { publicDemo, publicSnapshot, answerPublicRules, publicRuleUrl } from '../../domain/public-demo.ts';
 	import { onMount } from 'svelte';
 
@@ -11,6 +13,7 @@
 		fallback: boolean;
 		model: string | null;
 		elapsed_ms: number;
+		diagnostics?: AiTrace;
 		citations: { id: string; title: string; quote: string; url: string }[];
 	};
 
@@ -174,6 +177,7 @@
 							<a target="_blank" rel="noopener" href={citation.url}>Пункт «{citation.title}» ↗</a>
 						</article>
 					{/each}
+					{#if answer.diagnostics}<AiDiagnostics trace={answer.diagnostics} />{/if}
 				</div>
 			{/if}
 		</div>

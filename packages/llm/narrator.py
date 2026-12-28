@@ -16,6 +16,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from packages.ai_trace import token_count
 from packages.agents.facts import TEMPLATES, VOCABULARY
 
 PROVIDER_ENV = "RUNPILOT_LLM_PROVIDER"
@@ -63,6 +64,8 @@ class ModelPlan:
     model_version: str
     output_tokens: int
     cost: float
+    input_tokens: int | None = None
+    reported_output_tokens: int | None = None
 
 
 class NarratorModel(Protocol):
@@ -94,9 +97,12 @@ class ModelTimeout(NarratorError):
 class InvalidModelResponse(NarratorError):
     """Нечитаемый план: не JSON, обрезан по токенам или не проходит типы."""
 
-    def __init__(self, message: str = "Нечитаемый план модели", *, output_tokens: int = 0) -> None:
+    def __init__(self, message: str = "Нечитаемый план модели", *, output_tokens: int = 0,
+                 input_tokens: int | None = None, reported_output_tokens: int | None = None) -> None:
         super().__init__(message)
         self.output_tokens = output_tokens
+        self.input_tokens = input_tokens
+        self.reported_output_tokens = reported_output_tokens
 
 
 class ModelPayloadError(NarratorError):
@@ -230,6 +236,10 @@ class HttpNarrator:
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
 
+    @property
+    def model_name(self) -> str:
+        return self._model
+
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> "HttpNarrator | None":
         """Адаптер по `RUNPILOT_LLM_*`; `None`, если хоть одна переменная не задана (выключено)."""
@@ -277,20 +287,26 @@ class HttpNarrator:
         return self._parse(data)
 
     def _parse(self, data: Mapping[str, object]) -> ModelPlan:
+        usage = data.get("usage") if isinstance(data, Mapping) else None
+        usage = usage if isinstance(usage, Mapping) else {}
+        input_tokens = token_count(usage.get("prompt_tokens"))
+        reported_output_tokens = token_count(usage.get("completion_tokens"))
+        output_tokens = reported_output_tokens if reported_output_tokens is not None else 0
+        token_meta = {"input_tokens": input_tokens, "output_tokens": output_tokens,
+                      "reported_output_tokens": reported_output_tokens}
         try:
             content = data["choices"][0]["message"]["content"]
             plan = json.loads(content) if isinstance(content, str) else content
             template = plan["template"]
             fact_keys = [str(key) for key in plan.get("fact_keys", [])]
             evidence = {str(key): [str(activity_id) for activity_id in ids] for key, ids in (plan.get("evidence") or {}).items()}
-            output_tokens = int(data.get("usage", {}).get("completion_tokens", 0))
-            cost = float(data.get("usage", {}).get("cost", 0.0))
+            cost = float(usage.get("cost", 0.0))
         except (KeyError, IndexError, TypeError, ValueError, AttributeError, json.JSONDecodeError) as exc:
-            raise InvalidModelResponse("Нечитаемый ответ провайдера") from exc
+            raise InvalidModelResponse("Нечитаемый ответ провайдера", **token_meta) from exc
         if template not in TEMPLATES:
-            raise InvalidModelResponse(f"Неизвестный шаблон {template!r}")
+            raise InvalidModelResponse(f"Неизвестный шаблон {template!r}", **token_meta)
         if not isinstance(fact_keys, list) or not all(isinstance(key, str) for key in fact_keys):
-            raise InvalidModelResponse("fact_keys должен быть списком строк")
+            raise InvalidModelResponse("fact_keys должен быть списком строк", **token_meta)
         return ModelPlan(
             template=template,
             fact_keys=fact_keys,
@@ -298,4 +314,6 @@ class HttpNarrator:
             model_version=self._model,
             output_tokens=output_tokens,
             cost=cost,
+            input_tokens=input_tokens,
+            reported_output_tokens=reported_output_tokens,
         )
