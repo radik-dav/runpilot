@@ -30,8 +30,11 @@ jobs:
         run: |
           npm ci
           npm run build
-      - name: Export synthetic demo
-        run: uv run python -m scripts.export_public_demo apps/web/build/demo
+      - name: Export synthetic demo and portfolio videos
+        run: |
+          uv run python -m scripts.export_public_demo apps/web/build/demo
+          install -m 644 docs/images/demo-document-rag.mp4 apps/web/build/demo/document-rag.mp4
+          install -m 644 docs/images/demo-public.mp4 apps/web/build/demo/public-walkthrough.mp4
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
