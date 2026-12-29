@@ -33,6 +33,7 @@ from apps.api.errors import (
     storage_unavailable,
     sync_not_found,
 )
+from apps.api.documents import router as documents_router
 from apps.api.rules import router as rules_router
 from apps.api.runs import feedback_resource, iter_run_events, run_resource
 from apps.api.sources import (
@@ -228,6 +229,7 @@ def create_app(
     app = FastAPI(title="RunPilot", lifespan=lifespan)
     app.add_exception_handler(ApiError, api_error_handler)
     app.include_router(rules_router)
+    app.include_router(documents_router)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:

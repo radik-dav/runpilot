@@ -1,0 +1,203 @@
+{
+  "questions": 192,
+  "ranking_questions": 160,
+  "negative_questions": 32,
+  "ranking": {
+    "bm25": {
+      "recall_at_3": 0.7438,
+      "mrr_at_3": 0.6583,
+      "recall_at_8": 0.775
+    },
+    "vector": {
+      "recall_at_3": 0.4562,
+      "mrr_at_3": 0.3427,
+      "recall_at_8": 0.6125
+    },
+    "hybrid": {
+      "recall_at_3": 0.7375,
+      "mrr_at_3": 0.5896,
+      "recall_at_8": 0.825
+    }
+  },
+  "passed": 19,
+  "checks": [
+    {
+      "question": "Когда заканчивается выдача номеров полумарафона?",
+      "correct": true,
+      "status": "answered",
+      "expected": "bib-adult.md#1",
+      "sources": [
+        "bib-adult.md#1"
+      ],
+      "gold_rank": 3
+    },
+    {
+      "question": "С какого часа можно сдать багаж?",
+      "correct": true,
+      "status": "answered",
+      "expected": "bag-open.md#1",
+      "sources": [
+        "bag-open.md#1"
+      ],
+      "gold_rank": 3
+    },
+    {
+      "question": "Какой крайний день передачи регистрации другому человеку?",
+      "correct": true,
+      "status": "answered",
+      "expected": "transfer.md#1",
+      "sources": [
+        "transfer.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Когда начинает дистанцию волна номер два?",
+      "correct": true,
+      "status": "answered",
+      "expected": "wave.md#1",
+      "sources": [
+        "wave.md#1"
+      ],
+      "gold_rank": 6
+    },
+    {
+      "question": "Где и когда можно оставить велосипед?",
+      "correct": false,
+      "status": "unanswered",
+      "expected": "bike-rack.md#1",
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Нужен ли документ о допуске к бегу?",
+      "correct": true,
+      "status": "answered",
+      "expected": "certificate.md#1",
+      "sources": [
+        "certificate.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Успеет ли эстафетная команда получить комплект после 18:15?",
+      "correct": true,
+      "status": "answered",
+      "expected": "relay-packet.md#1",
+      "sources": [
+        "relay-packet.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Когда будет обратный рейс с Северной площади?",
+      "correct": true,
+      "status": "answered",
+      "expected": "bus-return.md#1",
+      "sources": [
+        "bus-return.md#1"
+      ],
+      "gold_rank": 2
+    },
+    {
+      "question": "Какой лимит у эстафеты?",
+      "correct": true,
+      "status": "answered",
+      "expected": "finish-relay.md#1",
+      "sources": [
+        "finish-relay.md#1"
+      ],
+      "gold_rank": 3
+    },
+    {
+      "question": "Разрешено ли снять застёжку до постановки велосипеда на стойку?",
+      "correct": true,
+      "status": "answered",
+      "expected": "helmet-relay.md#1",
+      "sources": [
+        "helmet-relay.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Какой телефон организатора?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Какая скидка для многодетных семей?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Можно ли бежать с собакой?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Какие марки энергетиков доступны?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Можно ли оставить ребёнка в игровой зоне?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Будет ли Wi-Fi для участников?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Какая глубина транзитной зоны?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Сколько минут занимает поездка обратного автобуса?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Какая марка шлема обязательна?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Можно ли забрать потерянное по почте?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    }
+  ]
+}

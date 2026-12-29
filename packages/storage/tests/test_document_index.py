@@ -27,7 +27,8 @@ class DocumentIndexTests(unittest.TestCase):
             bag = Fragment("race.pdf", 2, 3, "Камера хранения открыта до 17:00.")
             index.store("river", [bib, bag])
             index.store("forest", [Fragment("race.pdf", 1, 1, "Получить номер можно до 16:00.")])
-            for strategy in ("bm25", "vector", "hybrid"):
+            self.assertEqual(index.search("river", "номер", "bm25"), [bib])
+            for strategy in ("vector", "hybrid"):
                 with self.subTest(strategy=strategy):
                     self.assertEqual(index.search("river", "номер", strategy), [bib, bag])
             self.assertEqual(index.read("river", "race.pdf", 1), bib)

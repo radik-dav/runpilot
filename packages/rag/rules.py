@@ -77,11 +77,15 @@ def tokens(value):
     return re.findall(r"\w+", value.casefold().replace("ё", "е"))
 
 
-def lexical(query, documents):
-    """BM25 with fixed parameters and tie-breaking by source order."""
-    terms = set(tokens(query))
-    counts = [Counter(tokens(document)) for document in documents]
+def lexical_scores(query, documents, tokenize=tokens):
+    """BM25 scores in document order."""
+    terms = sorted(set(tokenize(query)))
+    counts = [Counter(tokenize(document)) for document in documents]
+    if not counts:
+        return []
     average = sum(sum(row.values()) for row in counts) / len(counts)
+    if not average:
+        return [0.0] * len(counts)
     weights = {
         term: math.log1p((len(counts) - df + 0.5) / (df + 0.5))
         for term in terms
@@ -93,7 +97,12 @@ def lexical(query, documents):
         return sum(weight * row[term] * 2.2 / (row[term] + length_factor)
                    for term, weight in weights.items())
 
-    return sorted(range(len(counts)), key=lambda index: -score(counts[index]))
+    return [score(row) for row in counts]
+
+
+def lexical(query, documents):
+    scores = lexical_scores(query, documents)
+    return sorted(range(len(scores)), key=lambda index: -scores[index])
 
 
 @lru_cache(maxsize=12)

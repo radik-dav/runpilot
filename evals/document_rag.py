@@ -20,11 +20,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="Run Nomic embeddings")
     parser.add_argument("--answers", type=int, default=0, help="Check this many answers of each class using Gemma")
+    parser.add_argument("--extended", action="store_true", help="Include additional confusable clauses")
     args = parser.parse_args()
     if args.answers < 0 or (args.answers and not args.local):
         parser.error("--answers requires --local")
     records = json.loads((CORPUS / "documents.json").read_text())
     unknown = json.loads((CORPUS / "unknown.json").read_text())
+    if args.extended:
+        records += json.loads((CORPUS / "extended.json").read_text())
+        extra_unknown = json.loads((CORPUS / "extended_unknown.json").read_text())
+        # These original negatives overlap with the new water, relay, lost-property and wave clauses.
+        overlaps = {
+            "Сколько питьевых фонтанов на трассе?",
+            "Какой лимит времени на эстафету?",
+            "Где находят потерянные вещи после гонки?",
+            "Когда стартует первая волна?",
+        }
+        unknown = [question for question in unknown if question not in overlaps] + extra_unknown
     fragments = [Fragment(f"{key}.md", 1, None, body) for key, body, *_ in records]
     questions = [(question, f"{key}.md#1") for key, _, *variants in records for question in variants]
     query_vectors = document_vectors = None

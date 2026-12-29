@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DocumentsPanel from '../lib/components/documents/DocumentsPanel.svelte';
 	import RulesPanel from '../lib/components/rules/RulesPanel.svelte';
 	import { publicDemo } from '../lib/domain/public-demo.ts';
 	import { page } from '$app/state';
@@ -33,6 +34,7 @@
 	<header class="top">
 		<strong class="brand">RunPilot</strong>
 		<a class="rules-link" href="#rules">Регламенты стартов</a>
+		{#if !publicDemo}<a class="rules-link" href="#documents">Мои документы</a>{/if}
 		{#if store}<SourceSwitcher {store} />{/if}
 	</header>
 
@@ -48,6 +50,7 @@
 		onResetSource={() => store?.select('demo')}
 	/>
 	<RulesPanel />
+	{#if !publicDemo}<DocumentsPanel />{/if}
 </div>
 
 <style>
