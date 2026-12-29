@@ -1,7 +1,7 @@
 """Репозиторий RunPilot: каждая операция — одно соединение и одна транзакция PostgreSQL.
 
-Репозиторий работает от имени локального пользователя: до входа и разделения профилей (этап M6)
-профиль один. Соединение открывается на операцию, поэтому репозиторий безопасен для нескольких потоков.
+Операции хранилища относятся к одному локальному профилю. Потоки открывают отдельные
+соединения для своих операций.
 """
 
 from collections.abc import Iterator, Mapping, Sequence
@@ -69,8 +69,9 @@ WHERE (activities.started_at, activities.sport, activities.distance_m, activitie
     IS DISTINCT FROM (EXCLUDED.started_at, EXCLUDED.sport, EXCLUDED.distance_m, EXCLUDED.duration_s)
 """
 
-# Счётчики и смещение растут, нижняя граница — минимум по времени старта. Подтверждение держится,
-# пока нет дублей и пропусков из-за времени или идентификатора и пока есть сам интервал.
+# Счётчики и смещение растут, нижняя граница — минимум по времени старта.
+# Покрытие подтверждается, когда начало раньше конца интервала, а между страницами
+# нет повторов и ни одна запись не пропущена из-за времени или идентификатора.
 _ADVANCE_SYNC = """
 UPDATE syncs SET
     offset_count = offset_count + %(received)s,
@@ -455,7 +456,7 @@ class Repository:
         return True
 
     def delete_source(self, source_id: UUID) -> bool:
-        """Удаляет источник вместе с импортами и занятиями (каскад внешних ключей); `False`, если не найден."""
+        """Каскадно удаляет импорты, занятия и связанные объяснения. `False`, если источник не найден."""
         with self._transaction() as conn:
             cursor = conn.execute(
                 "DELETE FROM sources WHERE id = %s AND user_id = %s", (source_id, LOCAL_USER_ID)

@@ -53,13 +53,13 @@ const isScalar = (value: unknown): boolean => value === null || typeof value !==
 const isList = (value: unknown): value is string[] =>
 	Array.isArray(value) && value.every(item => typeof item === 'string');
 
-/** Задержка ответов — только для проверки гонки запросов. */
+/** Задержка перед отправкой запроса недельного обзора для проверки гонки запросов. */
 export interface DelaySpec {
 	default: number;
 	rules: Map<string, number>;
 }
 
-/** "800" — задержка всех ответов; "run:4000,bike:200" — отдельная для спорта, недели или источника. */
+/** "800" задерживает все запросы обзора, "run:4000,bike:200" задаёт задержки по видам спорта. */
 export function parseDelaySpec(spec?: string | null): DelaySpec {
 	const delay: DelaySpec = { default: 0, rules: new Map() };
 	for (const token of (spec ?? '').split(',')) {

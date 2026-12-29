@@ -1,4 +1,4 @@
-// HTTP-клиент http.ts: адреса, конверты ошибок, задержка и вызовы источников M2.
+// HTTP-клиент: адреса, конверты ошибок, задержка, управление источниками и запуски объяснений.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SourceError, parseDelaySpec } from '../../src/lib/domain/errors.ts';
@@ -109,7 +109,7 @@ test('задержка применяется до запроса: медлен�
 	assert.deepEqual(calls.map(call => call.url), [BIKE_URL, WEEKS_URL]);
 });
 
-// --- M2: управление источником ---
+// --- Управление источником ---
 
 test('listSources запрашивает /api/v1/sources и отдаёт тело 200', async t => {
 	const body = sourceFixture<SourcesResponse>('sources-active').expected.body;
@@ -174,7 +174,7 @@ test('ошибка запуска чтения в форме контракта 
 	});
 });
 
-// --- M4: запуски объяснений ---
+// --- Запуски объяснений ---
 
 function runFixture(): RunResponse {
 	return {

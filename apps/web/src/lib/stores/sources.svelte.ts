@@ -42,7 +42,7 @@ export class SourceStore {
 		void this.refresh();
 	}
 
-	/** Источник garmin из списка, либо null, пока чтение не запускалось. */
+	/** Запись Garmin из последнего загруженного списка, если она в нём есть. */
 	get garmin(): SourceResource | null {
 		return this.sources.find(source => source.id === GARMIN_KEY) ?? null;
 	}

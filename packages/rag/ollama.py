@@ -1,4 +1,4 @@
-"""Opt-in local inference for public synthetic rules."""
+"""Local Ollama embeddings and generation for race rules and document collections."""
 
 import json
 import math

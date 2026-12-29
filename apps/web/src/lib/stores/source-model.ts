@@ -1,13 +1,13 @@
-// Чистая логика отображения состояний и ошибок источника M2 (docs/contracts/sources.md).
+// Состояния импорта и представление ошибок по контракту docs/contracts/sources.md.
 // Без рун и без обращений к сети: файл читается напрямую тестами node --test.
 
 import type { DiagnosticCode, SyncErrorCode, SyncState } from '../domain/types.ts';
 import { SourceError } from '../domain/errors.ts';
 
-/** Выбираемый источник: демо встроено в приложение, garmin — единственный ключ M2. */
+/** Доступные источники тренировок: встроенное демо и Garmin. */
 export type SourceChoice = 'demo' | 'garmin';
 
-/** Ключ реального источника M2 (в пути маршрутов и в теле удаления). */
+/** Ключ Garmin в адресах API и подтверждении удаления источника. */
 export const GARMIN_KEY = 'garmin';
 
 /** Конечные состояния импорта: после них опрос прекращается. */

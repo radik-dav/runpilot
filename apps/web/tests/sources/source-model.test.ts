@@ -1,4 +1,4 @@
-// Чистое отображение состояний и ошибок источника M2 (source-model.ts) на фикстурах
+// Отображение состояний и ошибок источника в source-model.ts проверяется на фикстурах
 // docs/contracts/fixtures/sources/ и source-errors/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

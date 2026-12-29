@@ -1,4 +1,4 @@
-"""Read-only portfolio demo for synthetic competition rules."""
+"""API for browsing editions and answering questions about synthetic race rules."""
 
 import os
 from datetime import date, datetime

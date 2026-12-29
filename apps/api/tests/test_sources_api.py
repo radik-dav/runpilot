@@ -1,4 +1,4 @@
-"""HTTP-контракт источников и импортов M2 на живом uvicorn, PostgreSQL и синтетическом MCP."""
+"""HTTP-контракт источников и импортов на живом uvicorn, PostgreSQL и синтетическом MCP."""
 
 import json
 import threading

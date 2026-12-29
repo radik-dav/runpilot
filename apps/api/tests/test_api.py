@@ -139,7 +139,7 @@ class WeeksContractTests(LiveServerCase):
                 query = urllib.parse.urlencode(fixture["request"]["query"])
                 status, body = self.get(fixture["request"]["path"] + (f"?{query}" if query else ""))
                 if fixture["meta"]["id"] == "error-503-source-unavailable":
-                    # M2: без настроенного хранилища наличие снимка неизвестно — storage_unavailable.
+                    # Отсутствие хранилища возвращает storage_unavailable даже для корректного источника Garmin.
                     self.assertEqual(status, 503)
                     self.assertEqual(body["error"]["code"], "storage_unavailable")
                     self.assertEqual(body["error"]["details"], {"retryable": True})

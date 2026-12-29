@@ -231,7 +231,7 @@ def orchestrator_record(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
 
     Создаёт `RunOrchestrator` с `InMemoryRunStore` и `ScriptedNarrator` (или `DisabledNarrator`),
     передаёт снимок через `weeks_provider`, дожидается завершения и собирает запись. Для
-    примера 07 добавляет итоги импортов M2, для примера 15 — отдельный повторный запуск.
+    примера 07 добавляет итоги импортов, для примера 15 — отдельный повторный запуск.
     """
     request = case["input"]["request"]
     if "action" in request:
