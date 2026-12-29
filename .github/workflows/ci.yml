@@ -54,6 +54,7 @@ jobs:
           uv run python -m evals.rules_holdout
           uv run python -m evals.rules_retrieval
           uv run python -m evals.document_rag
+          uv run python -m evals.document_rag --extended
   web:
     runs-on: ubuntu-latest
     defaults:

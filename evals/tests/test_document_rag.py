@@ -1,11 +1,48 @@
+import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from packages.rag.document_search import Fragment, rank_fragments, split_text
-from packages.rag.documents import generate
+from packages.rag.documents import ask, generate, mentions_postal_mail
 
 
 class DocumentRagTests(unittest.TestCase):
+    def test_postal_mode_detects_common_paraphrases(self):
+        for question in (
+            "Можно ли получить потерянную вещь через Почту России?",
+            "Вы отправляете забытые вещи по обычной российской почте?",
+            "Можно ли получить вещи на мой почтовый адрес?",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(mentions_postal_mail(question))
+
+    def test_postal_question_requires_the_delivery_method_in_the_selected_quote(self):
+        question = "Можно ли забрать потерянное по почте?"
+        cases = (
+            ("Потерянные вещи выдают у стойки информации.", False),
+            ("Запрос на возврат вещей отправьте по электронной почте.", False),
+            ("Уведомления о находках высылают электронной почтой.", False),
+            ("Уведомления о находках высылают эл. почтой.", False),
+            ("Потерянные вещи можно получить почтовым отправлением.", True),
+            ("Утерянные вещи не пересылаются почтой.", True),
+        )
+        for quote, supported in cases:
+            with self.subTest(quote=quote):
+                fragment = Fragment("rules.md", 1, None, quote)
+                response = {
+                    "done_reason": "stop",
+                    "response": json.dumps([{"source": 1, "quote": quote}]),
+                }
+                with patch("packages.rag.documents.ollama.request", return_value=response):
+                    index = Mock()
+                    index.search.return_value = [fragment]
+                    result = ask(index, "demo", question, "hybrid")
+                index.search.assert_called_once_with("demo", question, "hybrid")
+                self.assertEqual(result["status"], "answered" if supported else "unanswered")
+                self.assertEqual(result["retrieved"], ["rules.md#1"])
+                self.assertEqual(bool(result["citations"]), supported)
+                self.assertEqual(result["diagnostics"]["validation"], "accepted" if supported else "no_evidence")
+
     def test_fragment_preserves_negation_outside_selected_quote(self):
         fragment = Fragment("rules.md", 1, None, "Получать стартовый номер после закрытия нельзя.")
         answer = {"done_reason": "stop", "response": '[{"source":1,"quote":"Получать стартовый номер после закрытия"}]'}

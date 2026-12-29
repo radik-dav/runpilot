@@ -8,18 +8,23 @@ from dataclasses import dataclass
 from itertools import islice
 from pathlib import Path
 
+from snowballstemmer import stemmer
 from psycopg.errors import UndefinedTable
 from psycopg.rows import dict_row
 
 from packages.storage.connection import connect
 
 from . import ollama
-from .rules import lexical
+from .rules import lexical_scores, tokens
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_CHUNKS = 200
 CHUNK_SIZE = 900
 SEARCH_LIMIT = 12
+FILLER_WORDS = frozenset(
+    "а в во где до есть и из как какая какие какой когда ли мне можно на "
+    "нужно о от по при с со у через что это я".split()
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runpilot_documents (
@@ -176,10 +181,21 @@ def rank_fragments(fragments, question, strategy):
     canonical_order = sorted(range(len(fragments)),
                              key=lambda i: (fragments[i].document, fragments[i].part))
     documents = [fragments[i].body for i in canonical_order]
-    text_order = [canonical_order[i] for i in lexical(question, documents)]
+    russian = stemmer("russian")
+
+    def normalized(text):
+        return russian.stemWords([word for word in tokens(text) if word not in FILLER_WORDS])
+
+    scores = lexical_scores(question, documents, normalized)
+    positions = sorted(range(len(scores)), key=lambda i: -scores[i])
+    text_order = [canonical_order[i] for i in positions if scores[i] > 0]
     if strategy == "bm25":
         return [fragments[i] for i in text_order[:SEARCH_LIMIT]]
     text_positions = {idx: pos for pos, idx in enumerate(text_order, 1)}
-    ordering = sorted(range(len(fragments)),
-                      key=lambda i: -(1 / (60 + text_positions[i]) + 1 / (61 + i)))
+
+    def fused(index):
+        text_rank = text_positions.get(index)
+        return 1 / (24 + index + 1) + (1 / (24 + text_rank) if text_rank else 0)
+
+    ordering = sorted(range(len(fragments)), key=lambda i: -fused(i))
     return [fragments[i] for i in ordering[:SEARCH_LIMIT]]
