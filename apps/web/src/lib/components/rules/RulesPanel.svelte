@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AiDiagnostics from '../AiDiagnostics.svelte';
+	import RulesDatePicker from './RulesDatePicker.svelte';
 	import type { AiTrace } from '../../domain/types.ts';
 	import { publicDemo, publicSnapshot, answerPublicRules, publicRuleUrl } from '../../domain/public-demo.ts';
 	import { onMount } from 'svelte';
@@ -113,19 +114,20 @@
 	{:else}
 		<form onsubmit={ask}>
 			<div class="filters">
-				<label><span id="rules-race-label">Старт</span>
-					<select aria-labelledby="rules-race-label" bind:value={race} onchange={clearAnswer}>
-						{#each races as item (item.id)}
-							<option value={item.id}>{item.title}</option>
-						{/each}
-					</select>
+				<label>
+					<span>Старт</span>
+					<span class="select-field">
+						<select bind:value={race} onchange={clearAnswer}>
+							{#each races as item (item.id)}
+								<option value={item.id}>{item.title}</option>
+							{/each}
+						</select>
+					</span>
 				</label>
-				<label>Правила на дату
-					<input type="date" value={asOf || today} onchange={(event) => {
-						asOf = event.currentTarget.value;
-						clearAnswer();
-					}} />
-				</label>
+				<RulesDatePicker date={asOf || today} onDateChange={(date) => {
+					asOf = date;
+					clearAnswer();
+				}} />
 			</div>
 			{#if revision}
 				<a class="revision" target="_blank" rel="noopener" href={publicDemo ? publicRuleUrl(race, revision) : `/api/v1/rules/${race}/${revision}`}>
@@ -192,26 +194,40 @@
 	h2 { font-size: clamp(20px, 4vw, 26px); line-height: 1.2; }
 	p, .result-header span { color: var(--ink-2); }
 	form, .result { gap: 14px; }
-	label { min-width: 0; font-size: .9rem; color: var(--ink-2); }
+	label { min-width: 0; gap: 7px; color: var(--ink-2); font-size: .875rem; font-weight: 550; }
 	.filters { display: grid; gap: 12px; }
-	input, select, textarea, button { font: inherit; }
-	input, select, textarea, .chip {
+	select, textarea, button { font: inherit; }
+	select, textarea, .chip {
 		color: var(--ink);
 		background: var(--control);
-		border: 1px solid var(--line);
-		border-radius: 10px;
-		padding: 9px 12px;
+		border: 1px solid var(--baseline);
+		border-radius: 12px;
+		padding: 10px 12px;
 		min-width: 0;
-		min-height: 42px;
 	}
-	input, select, textarea { width: 100%; }
-	textarea { resize: vertical; }
+	select, textarea { width: 100%; font-size: 1rem; font-weight: 400; }
+	select { appearance: none; min-height: 48px; padding-right: 36px; cursor: pointer; }
+	.select-field { position: relative; }
+	.select-field::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 16px;
+		width: 8px;
+		height: 8px;
+		border: solid var(--ink-2);
+		border-width: 0 1.5px 1.5px 0;
+		transform: translateY(-70%) rotate(45deg);
+		pointer-events: none;
+	}
+	textarea { min-height: 84px; resize: vertical; }
+	textarea::placeholder { color: var(--ink-3); }
 	a { color: var(--accent); text-underline-offset: .2em; }
 	.revision, article a, .result-header span { font-size: .85rem; }
 	.examples, .result-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
 	.result-header { justify-content: space-between; }
 	button { cursor: pointer; }
-	.chip { min-height: 36px; border-radius: 999px; font-size: .85rem; }
+	.chip { min-height: 38px; border-color: var(--line); border-radius: 999px; padding-block: 6px; font-size: .85rem; }
 	.chip:hover { border-color: var(--accent); }
 	.submit { justify-self: start; min-height: 44px; border: 0; border-radius: 10px;
 		padding: 8px 16px; background: var(--accent); color: var(--on-accent); font-weight: 650; }
@@ -221,6 +237,6 @@
 	blockquote { padding-left: 12px; border-left: 2px solid var(--baseline); margin: 6px 0 10px; }
 	.notice { margin-top: 6px; color: var(--warning); }
 	@media (min-width: 640px) {
-		.filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+		.filters { grid-template-columns: minmax(0, 1fr) clamp(220px, 30%, 284px); }
 	}
 </style>
