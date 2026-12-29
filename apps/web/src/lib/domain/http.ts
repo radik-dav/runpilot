@@ -1,4 +1,4 @@
-// HTTP-клиент контракта: обзор недель M1 и управление источником M2.
+// Клиент API календаря, тренировок, источников и объяснений.
 // delay задерживает запрос недели в браузере и нужен только для проверки гонки.
 import { publicDemo, publicSnapshot, demoEntry } from './public-demo.ts';
 import { SourceError, delayFor, parseDelaySpec, type DelaySpec } from './errors.ts';

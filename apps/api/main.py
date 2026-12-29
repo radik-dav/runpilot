@@ -1,4 +1,4 @@
-"""FastAPI-приложение RunPilot: демо M1, управление источником и снимок реального источника M2."""
+"""Точка входа FastAPI для аналитики тренировок, импорта Garmin и локального RAG."""
 
 import json
 import logging
@@ -95,13 +95,13 @@ class ClientFiles(StaticFiles):
         return response
 
 
-# Сборка SvelteKit может отсутствовать до первого `npm run build`: тогда
-# статические маршруты отвечают 404, а API и демо продолжают работать.
+# Без сборки SvelteKit её маршруты возвращают 404. Демо-данные доступны через API,
+# а /legacy обслуживает собственный HTML.
 client_files = ClientFiles(directory=BUILD_DIR, check_dir=False)
 
 
 def client_page(path: Path, request: Request) -> Response:
-    """Страница целиком — как файлы крепления: ETag, no-cache и 304 по условному запросу."""
+    """Отдаёт HTML с той же проверкой ETag, что и остальные статические файлы."""
     return client_files.file_response(path, path.stat(), request.scope)
 
 
@@ -486,8 +486,8 @@ def create_app(
             raise storage_unavailable()
         if orchestrator is None:
             raise storage_unavailable()
-        # Запуск реального источника ссылается на внутренний идентификатор источника,
-        # чтобы ON DELETE CASCADE стирал его запуски, события, доказательства и оценки.
+        # При наличии записи источника связываем с ней запуск для каскадного удаления
+        # вместе с событиями, подтверждениями и оценкой.
         source_id: UUID | None = None
         if body.source != DEMO_SOURCE:
             try:

@@ -892,7 +892,7 @@ def check_contract_coverage(by_id: dict, kind_by_id: dict) -> None:
 
 
 def allowed_consumers(kind: str, fixture: dict) -> set:
-    """Набор потребителей прежних фикстур M1 не расширяется."""
+    """Допустимые потребители по типу фикстуры и источнику недельных данных."""
     if kind == "weeks":
         return {"RP-02", "RP-04", "RP-05", "RP-06"} | (set() if fixture["request"]["source"] == "demo" else {"RP-11", "RP-12"})
     if kind == "errors":

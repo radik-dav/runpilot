@@ -1,4 +1,4 @@
-// Чистая логика представления сравнения недель: перенесена из weeks/view.js и weeks/app.js.
+// Чистая логика представления сравнения недель.
 // Не трогает DOM и не зависит от Svelte, поэтому проверяется встроенным node --test.
 // Все числа берутся из тела контракта; округление — только в domain/format.ts.
 import { SourceError } from '../../domain/errors.ts';
@@ -331,13 +331,13 @@ export function weekdayParam(value: string | null | undefined): number | null {
 	return Number.isInteger(weekday) && weekday >= 1 && weekday <= 7 ? weekday : null;
 }
 
-/** Неделю из адреса оставляем как есть; при смене спорта берём ближайшую доступную. */
+/** Сохраняет выбранную неделю при keepWeek или если она есть в списке. Иначе берёт первую. */
 export function resolveWeek(week: string | null, weeks: string[], keepWeek: boolean): string {
 	if (week === null || (!keepWeek && !weeks.includes(week))) return weeks[0] ?? '';
 	return week;
 }
 
-/** Параметры адреса: source, sport, week всегда; day и delay — если заданы. */
+/** Добавляет в адрес только непустые параметры. */
 export function buildQuery(
 	source: string,
 	sport: string,

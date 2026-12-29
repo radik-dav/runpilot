@@ -173,7 +173,7 @@ class DocumentIndex:
 
 
 def rank_fragments(fragments, question, strategy):
-    """Vector mode receives cosine-ordered fragments from the index."""
+    """Vector and hybrid search receive fragments ordered by cosine distance."""
     if not fragments:
         return []
     if strategy == "vector":

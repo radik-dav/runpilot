@@ -4,7 +4,7 @@
 
 	let { store }: { store: SourceStore } = $props();
 
-	// До первого чтения Garmin показываем всегда; дальше список строится из API.
+	// Пока список API пуст, Garmin доступен как вариант для первого подключения.
 	const providers = $derived<{ id: SourceChoice; label: string }[]>(
 		store.sources.length > 0
 			? store.sources.map(source => ({
@@ -42,7 +42,7 @@
 </fieldset>
 
 <style>
-	/* Токены тёмной темы берутся из недель/app.css; значения — запасные fallback. */
+	/* Цвета берутся из общих токенов src/app.css. */
 	.switcher {
 		display: flex;
 		flex-wrap: wrap;

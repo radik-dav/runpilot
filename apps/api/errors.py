@@ -117,7 +117,7 @@ def invalid_feedback(field: str) -> ApiError:
 
 
 def invalid_input(error: InvalidInputError) -> ApiError:
-    """Недопустимые `week` и `sport` расчёт описывает в полях контракта: код, сообщение, `reason`."""
+    """Ошибки расчёта становятся HTTP 422 с `reason` для недели или `allowed` для вида спорта."""
     details = {"field": error.field, "value": error.value}
     if error.field == "week":
         details["reason"] = error.reason

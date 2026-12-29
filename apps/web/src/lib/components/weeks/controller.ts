@@ -1,5 +1,5 @@
 // Оркестрация загрузки обзора недель: порядок запросов и защита от устаревших ответов.
-// Перенесено из weeks/app.js. Не зависит от Svelte и проверяется node --test.
+// Контроллер принимает загрузчики и публикует снимки состояния через обратный вызов.
 import { SourceError } from '../../domain/errors.ts';
 import { addDays, isMonday } from '../../domain/format.ts';
 import type { CalendarResponse, WeeksResponse } from '../../domain/types.ts';

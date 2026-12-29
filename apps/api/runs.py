@@ -1,8 +1,7 @@
-"""Ресурс запуска объяснения и поток событий SSE (RP-21, GitHub issue #24).
+"""HTTP-ресурс запуска объяснения недели и поток событий SSE.
 
-`run_resource` проецирует запись `Run` и оценку `RunFeedback` в ответы `/api/v1/runs*`,
-а `iter_run_events` отдаёт журнал `run_events` как `text/event-stream` с восстановлением
-по `seq`: без скрытых рассуждений модели, токенов и названий занятий.
+`run_resource` собирает ответ `/api/v1/runs*` из результата, метрик и оценки.
+`iter_run_events` отдаёт журнал `run_events` как `text/event-stream` с восстановлением по `seq`.
 """
 
 import asyncio

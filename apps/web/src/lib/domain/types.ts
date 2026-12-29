@@ -1,6 +1,5 @@
-// Типы контрактов API M1 (обзор недель) и M2 (источники и импорты),
-// строго по docs/contracts/schemas/*.schema.json. Числа и метки времени
-// приходят из API как есть: клиент агрегаты не считает и не округляет.
+// Типы API для календаря, обзора недель, занятий, источников, импортов и объяснений.
+// Агрегаты вычисляет сервер, а клиент форматирует их для отображения.
 
 export type Sport = 'run' | 'bike';
 export type DayState = 'rest' | 'active' | 'partial' | 'missing';
@@ -80,7 +79,7 @@ export interface WeeksResponse {
 	evidence: Record<string, string[]>;
 }
 
-// --- M2: источники и импорты (docs/contracts/sources.md) ---
+// --- Источники и импорты (docs/contracts/sources.md) ---
 
 export type SourceState = 'active' | 'disconnected';
 export interface CalendarResponse {
@@ -187,7 +186,7 @@ export interface ErrorEnvelope {
 	};
 }
 
-// --- M4: запуски объяснений (docs/agents.md, RP-21/RP-23) ---
+// --- Запуски объяснений (docs/agents.md) ---
 
 export type RunState =
 	| 'queued'

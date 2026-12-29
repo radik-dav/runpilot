@@ -1,4 +1,4 @@
-"""Сквозная проверка M2 (RP-12): сценарии P2 и P6 на живом uvicorn, PostgreSQL и синтетическом MCP."""
+"""Сквозные сценарии импорта, отключения и удаления Garmin на uvicorn, PostgreSQL и синтетическом MCP."""
 
 import json
 import threading

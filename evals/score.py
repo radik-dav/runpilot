@@ -118,7 +118,7 @@ def _score_run(case: dict, request: dict, contract: dict | None, expected: dict,
     _score_evidence(expected, record, body, source, bad)
     _score_access(expected, record, result, bad)
     if http_only:
-        # На уровне API не наблюдаются шаблон, версия модели, запросы модели и Critic.
+        # HTTP-адаптер оценок читает обзор недель или карточку занятия.
         return
 
     if record["outcome"] == "answer":

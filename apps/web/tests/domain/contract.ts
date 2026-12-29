@@ -44,12 +44,12 @@ export function weekFixture(name: string): Fixture<WeeksResponse> {
 	return structuredClone(found) as Fixture<WeeksResponse>;
 }
 
-/** Все фикстуры ошибок контракта (M1 errors/ и M2 source-errors/). */
+/** Фикстуры ошибок обзора недель и операций с источниками. */
 export function errorFixtures(): Fixture<ErrorEnvelope>[] {
 	return errorFixtureList.map(fixture => structuredClone(fixture) as Fixture<ErrorEnvelope>);
 }
 
-/** Фикстура успешного ответа M2 (sources/ или syncs/) по идентификатору meta.id. */
+/** Фикстура успешного ответа источника или импорта по идентификатору meta.id. */
 export function sourceFixture<Body = unknown>(id: string): Fixture<Body> {
 	const found = successFixtures.find(fixture => fixture.meta.id === id);
 	if (!found) throw new Error(`Нет фикстуры ${id}.json`);
