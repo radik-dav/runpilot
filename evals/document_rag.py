@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from hashlib import sha256
 from pathlib import Path
 from statistics import mean
 
@@ -20,12 +21,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="Run Nomic embeddings")
     parser.add_argument("--answers", type=int, default=0, help="Check this many answers of each class using Gemma")
-    parser.add_argument("--extended", action="store_true", help="Include additional confusable clauses")
+    corpus_options = parser.add_mutually_exclusive_group()
+    corpus_options.add_argument("--extended", action="store_true", help="Include additional confusable clauses")
+    corpus_options.add_argument("--holdout", action="store_true",
+                                help="Use the held-out corpus and with --local check every answer")
     args = parser.parse_args()
     if args.answers < 0 or (args.answers and not args.local):
         parser.error("--answers requires --local")
-    records = json.loads((CORPUS / "documents.json").read_text())
-    unknown = json.loads((CORPUS / "unknown.json").read_text())
+    if args.holdout and args.answers:
+        parser.error("--holdout --local already checks every answer")
+    if args.holdout:
+        holdout_data = (CORPUS / "holdout.json").read_bytes()
+        holdout = json.loads(holdout_data)
+        records, unknown = holdout["documents"], holdout["unknown"]
+    else:
+        records = json.loads((CORPUS / "documents.json").read_text())
+        unknown = json.loads((CORPUS / "unknown.json").read_text())
     if args.extended:
         records += json.loads((CORPUS / "extended.json").read_text())
         extra_unknown = json.loads((CORPUS / "extended_unknown.json").read_text())
@@ -68,11 +79,15 @@ def main():
 
     checks = []
     combined = questions + [(q, None) for q in unknown]
-    step = max(1, len(unknown) // max(args.answers, 1))
-    stride = max(1, len(records) // max(args.answers, 1))
-    indexes = [record * 4 + sample % 4
-               for sample, record in enumerate(range(0, len(records), stride))][:args.answers]
-    indexes += list(range(len(questions), len(combined), step))[:args.answers]
+    indexes = []
+    if args.holdout and args.local:
+        indexes = range(len(combined))
+    elif args.answers:
+        step = max(1, len(unknown) // args.answers)
+        stride = max(1, len(records) // args.answers)
+        indexes = [record * 4 + sample % 4
+                   for sample, record in enumerate(range(0, len(records), stride))][:args.answers]
+        indexes += list(range(len(questions), len(combined), step))[:args.answers]
     for i in indexes:
         question, gold = combined[i]
         answer = ask(SampleIndex(), i, question, "hybrid")
@@ -81,10 +96,14 @@ def main():
         checks.append({"question": question, "correct": correct, "status": answer["status"],
                        "expected": gold, "sources": sorted(ids),
                        "gold_rank": next((j for j, ref in enumerate(answer["retrieved"], 1) if ref == gold), None)})
-    print(json.dumps({"questions": len(combined), "ranking_questions": len(questions),
-                      "negative_questions": len(unknown), "ranking": scores,
-                      "passed": sum(c["correct"] for c in checks), "checks": checks},
-                     ensure_ascii=False, indent=2))
+    report = {"questions": len(combined), "ranking_questions": len(questions),
+              "negative_questions": len(unknown), "ranking": scores,
+              "passed": sum(c["correct"] for c in checks), "checks": checks}
+    if args.holdout:
+        report["dataset_sha256"] = sha256(holdout_data).hexdigest()
+        if args.local:
+            report["models"] = {"embedding": ollama.EMBED_MODEL, "answer": ollama.ANSWER_MODEL}
+    print(json.dumps(report, ensure_ascii=False, indent=2))
 
     return int(any(c["status"] == "unavailable" for c in checks))
 

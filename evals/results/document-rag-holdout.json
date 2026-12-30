@@ -1,0 +1,360 @@
+{
+  "questions": 36,
+  "ranking_questions": 24,
+  "negative_questions": 12,
+  "ranking": {
+    "bm25": {
+      "recall_at_3": 1,
+      "mrr_at_3": 0.9514,
+      "recall_at_8": 1
+    },
+    "vector": {
+      "recall_at_3": 0.7917,
+      "mrr_at_3": 0.5625,
+      "recall_at_8": 0.9167
+    },
+    "hybrid": {
+      "recall_at_3": 1,
+      "mrr_at_3": 0.9444,
+      "recall_at_8": 1
+    }
+  },
+  "passed": 33,
+  "checks": [
+    {
+      "question": "Через какой вход бегунам предъявлять электронный пропуск?",
+      "correct": true,
+      "status": "answered",
+      "expected": "gate-runner.md#1",
+      "sources": [
+        "gate-runner.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "С какого времени на восточном входе пропускают участников?",
+      "correct": true,
+      "status": "answered",
+      "expected": "gate-runner.md#1",
+      "sources": [
+        "gate-runner.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "До какого часа волонтёр успеет пройти на площадку?",
+      "correct": true,
+      "status": "answered",
+      "expected": "gate-volunteer.md#1",
+      "sources": [
+        "gate-volunteer.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Что предъявляет дежурный волонтёр на западном входе?",
+      "correct": false,
+      "status": "unanswered",
+      "expected": "gate-volunteer.md#1",
+      "sources": [],
+      "gold_rank": 1
+    },
+    {
+      "question": "Где сдать арендованный маячок после дистанции?",
+      "correct": true,
+      "status": "answered",
+      "expected": "beacon-loan.md#1",
+      "sources": [
+        "beacon-loan.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "До какого времени принимают обратно трекеры?",
+      "correct": true,
+      "status": "answered",
+      "expected": "beacon-loan.md#1",
+      "sources": [
+        "beacon-loan.md#1"
+      ],
+      "gold_rank": 3
+    },
+    {
+      "question": "К какому столу идти, если номер порвался?",
+      "correct": true,
+      "status": "answered",
+      "expected": "bib-replacement.md#1",
+      "sources": [
+        "bib-replacement.md#1"
+      ],
+      "gold_rank": 3
+    },
+    {
+      "question": "До скольки заменяют повреждённый номер?",
+      "correct": true,
+      "status": "answered",
+      "expected": "bib-replacement.md#1",
+      "sources": [
+        "bib-replacement.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Через что подать заявку, если в итоговой таблице неверное время?",
+      "correct": true,
+      "status": "answered",
+      "expected": "results-correction.md#1",
+      "sources": [
+        "results-correction.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Какой крайний срок для запроса на исправление итогового протокола?",
+      "correct": true,
+      "status": "answered",
+      "expected": "results-correction.md#1",
+      "sources": [
+        "results-correction.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Куда придёт ссылка на фотографии участника?",
+      "correct": true,
+      "status": "answered",
+      "expected": "photo-access.md#1",
+      "sources": [
+        "photo-access.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Сколько можно скачивать снимки после получения ссылки?",
+      "correct": true,
+      "status": "answered",
+      "expected": "photo-access.md#1",
+      "sources": [
+        "photo-access.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Откуда после финиша уезжает автобус до станции?",
+      "correct": true,
+      "status": "answered",
+      "expected": "shuttle-return.md#1",
+      "sources": [
+        "shuttle-return.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Во сколько отправляется самый ранний обратный автобус?",
+      "correct": true,
+      "status": "answered",
+      "expected": "shuttle-return.md#1",
+      "sources": [
+        "shuttle-return.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Что делать у маяка, если считыватель не подал сигнал?",
+      "correct": true,
+      "status": "answered",
+      "expected": "lighthouse-control.md#1",
+      "sources": [
+        "lighthouse-control.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Чем отметиться на контрольной точке возле маяка?",
+      "correct": false,
+      "status": "unavailable",
+      "expected": "lighthouse-control.md#1",
+      "sources": [],
+      "gold_rank": 1
+    },
+    {
+      "question": "Что показать сопровождающему, чтобы забрать ребёнка после финиша?",
+      "correct": true,
+      "status": "answered",
+      "expected": "junior-handoff.md#1",
+      "sources": [
+        "junior-handoff.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Где встречать финишировавшего участника младше 14 лет?",
+      "correct": true,
+      "status": "answered",
+      "expected": "junior-handoff.md#1",
+      "sources": [
+        "junior-handoff.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Как узнать на старте, что при тумане включили запасной маршрут?",
+      "correct": true,
+      "status": "answered",
+      "expected": "fog-route.md#1",
+      "sources": [
+        "fog-route.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Какой длины дистанция, если судья объявил запасную трассу?",
+      "correct": true,
+      "status": "answered",
+      "expected": "fog-route.md#1",
+      "sources": [
+        "fog-route.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Разрешено ли зачётному финишёру получить медаль по почте?",
+      "correct": true,
+      "status": "answered",
+      "expected": "medal-shipping.md#1",
+      "sources": [
+        "medal-shipping.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Сколько дней есть на заявку о почтовой отправке медали?",
+      "correct": false,
+      "status": "unanswered",
+      "expected": "medal-shipping.md#1",
+      "sources": [],
+      "gold_rank": 1
+    },
+    {
+      "question": "К кому обращаться, если потерял ключ от шкафчика?",
+      "correct": true,
+      "status": "answered",
+      "expected": "locker-key.md#1",
+      "sources": [
+        "locker-key.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "С чем администратор сверяет стартовый номер перед открытием шкафчика?",
+      "correct": true,
+      "status": "answered",
+      "expected": "locker-key.md#1",
+      "sources": [
+        "locker-key.md#1"
+      ],
+      "gold_rank": 1
+    },
+    {
+      "question": "Какие документы нужны для возврата маячка, если я потерял чек?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Можно ли сдать маячок почтой?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Можно ли отправить фото на другой электронный адрес после регистрации?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Берут ли доплату за пересылку медали в другой регион?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Есть ли скидка на медаль для волонтёров?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Помещается ли велосипед в салон обратного автобуса?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "В какую аптеку обращаться после старта?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Сколько стоят детские стартовые взносы?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Кто из судей дежурит у маяка?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Есть ли шкафчики с зарядкой для телефона?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Считается ли туман причиной возврата взноса?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    },
+    {
+      "question": "Может ли тренер получить замену порванного номера за бегуна?",
+      "correct": true,
+      "status": "unanswered",
+      "expected": null,
+      "sources": [],
+      "gold_rank": null
+    }
+  ],
+  "dataset_sha256": "febd210cce19dedc3acf73a611b9b7c7f1efd4d36a46355cd6c583fc254d595c",
+  "models": {
+    "embedding": "nomic-embed-text:latest",
+    "answer": "gemma4:12b"
+  }
+}

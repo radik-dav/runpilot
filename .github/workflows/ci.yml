@@ -43,7 +43,7 @@ jobs:
         run: uv run python -c "from packages.storage.tests.support import database_status; ok, reason = database_status(); print(reason); assert ok"
       - name: Python tests
         run: |
-          for suite in apps/api/tests packages/activities/tests packages/agents/tests packages/integrations/tests packages/storage/tests packages/sync/tests evals/tests; do
+          for suite in apps/api/tests packages/activities/tests packages/agents/tests packages/integrations/tests packages/llm/tests packages/storage/tests packages/sync/tests evals/tests; do
             uv run python -m unittest discover -s "$suite" || exit 1
           done
       - name: Contracts and evaluations
@@ -55,6 +55,7 @@ jobs:
           uv run python -m evals.rules_retrieval
           uv run python -m evals.document_rag
           uv run python -m evals.document_rag --extended
+          uv run python -m evals.document_rag --holdout
   web:
     runs-on: ubuntu-latest
     defaults:
