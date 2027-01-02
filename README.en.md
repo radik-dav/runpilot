@@ -1,8 +1,12 @@
 # RunPilot
 
+![RunPilot — race catalog, rules retrieval, and MCP](docs/images/runpilot-cover-catalog.webp)
+
 [Open the public demo](https://radik-dav.github.io/runpilot/) · [Watch local RAG (48 seconds)](https://radik-dav.github.io/runpilot/demo/document-rag.mp4) · [Русский](README.md) · [CI](https://github.com/radik-dav/runpilot/actions/workflows/ci.yml)
 
 RunPilot is a local assistant for runners and cyclists. It compares training weeks, explains changes with links to activities, and answers questions about uploaded race documents.
+
+The private RunPilot Catalog pilot lets users find races in Moscow and the Moscow Region, compare distances, and check race rules through the website or MCP.
 
 - Compare running or cycling weeks with a daily breakdown and traceable explanations.
 - Import Garmin history through a read-only MCP connector that reports incomplete coverage.
